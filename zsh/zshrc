@@ -55,7 +55,7 @@ source $ZSH/oh-my-zsh.sh
 
 # --- ~/.zsh.d ------------------------------------------------------------------
 # Every *.zsh here is sourced: the ones linked from this repo (brew, history,
-# path, tmux, nvm, dev-setup) plus any machine-only files (secrets etc.).
+# path, tmux, mise, dev-setup) plus any machine-only files (secrets etc.).
 ZSH_CONFIG_DIR="$HOME/.zsh.d"
 if [ -d "$ZSH_CONFIG_DIR" ]; then
   for config_file in "$ZSH_CONFIG_DIR"/*.zsh; do

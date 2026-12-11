@@ -188,7 +188,6 @@ OMZ_PLUGINS=(
 OMZ_THEMES=(
   "powerlevel10k|https://github.com/romkatv/powerlevel10k.git"
 )
-NVM_VERSION="v0.40.4"
 NODE_VERSION="24"
 
 # repo path -> target path
@@ -209,7 +208,7 @@ LINKS=(
   "zsh/zsh.d/path.zsh|$HOME/.zsh.d/path.zsh"
   "zsh/zsh.d/tmux.zsh|$HOME/.zsh.d/tmux.zsh"
   "zsh/zsh.d/dev-setup.zsh|$HOME/.zsh.d/dev-setup.zsh"
-  "zsh/zsh.d/nvm.zsh|$HOME/.zsh.d/nvm.zsh"
+  "zsh/zsh.d/mise.zsh|$HOME/.zsh.d/mise.zsh"
   "zsh/zsh.d/k9s.zsh|$HOME/.zsh.d/k9s.zsh"
   "zsh/zsh.d/lazygit.zsh|$HOME/.zsh.d/lazygit.zsh"
   "zsh/zsh.d/zoxide.zsh|$HOME/.zsh.d/zoxide.zsh"

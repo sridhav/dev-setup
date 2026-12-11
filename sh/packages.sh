@@ -10,6 +10,7 @@ FORMULAE=(
   lazygit ripgrep fd   # Neovim: <leader>gg (lazygit), the snacks picker's grep (rg) and file search (fd)
   kubernetes-cli k9s libpq
   sesh zoxide   # tmux project picker (Ctrl-s o); zoxide remembers the folders you visit for it
+  mise   # language versions (Node; Python, Go… per project). Replaces nvm
   opencode   # AI coding agent (terminal; themed via opencode/tui.json)
 )
 

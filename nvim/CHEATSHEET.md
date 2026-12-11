@@ -226,12 +226,12 @@ Go (delve), Python (debugpy) and JS/TS (js-debug-adapter). The panels open when 
 
 ## Markdown
 
-`.md` files render in place (render-markdown). The cursor line shows raw text, so you can still edit it.
+`.md` files open as plain source. **`<leader>mp` opens a GitHub-style viewer in your browser**: live as you type, scrolls with you, follows light/dark. `<leader>mp` again closes it.
 
 | Key | Does |
 |---|---|
-| `<leader>tm` | Toggle rendered / raw for this buffer |
-| `<leader>mp` | Rendered preview in a side split |
+| `<leader>tm` | Quick in-editor render (on / off) |
+| `<leader>mp` | Browser viewer (on / off) |
 | `gd` | Follow a link to that file or heading (marksman) |
 | `<leader>ds` | Jump to a heading (outline) |
 | `<leader>rn` | Rename heading and update links to it |
@@ -242,6 +242,7 @@ Go (delve), Python (debugpy) and JS/TS (js-debug-adapter). The panels open when 
 |---|---|
 | `<leader>tw` / `<leader>ts` | Toggle line wrap / spell check |
 | `<leader>ti` | Toggle indent guides |
+| `<leader>tp` | Toggle motion hints (precognition: where `w` `b` `e` `$` `{` `}` would jump) |
 | `<leader>nn` | Notification history |
 | `<leader>nl` / `<leader>nh` | Last message / all messages |
 | `<leader>nd` | Dismiss all pop-ups |

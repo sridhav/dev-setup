@@ -34,7 +34,7 @@ The same numbered steps in the same order on every machine. Where macOS and Linu
 | 06 oh-my-zsh | ✓ | ✓ |
 | 07 zsh plugins and themes | ✓ | ✓ |
 | 08 tmux plugin manager | ✓ | ✓ |
-| 09 nvm and Node 24 | ✓ | ✓ |
+| 09 Node 24 via mise | ✓ | ✓ |
 | 10 Link configs into `~` | ✓ | ✓ (Ghostty keybindings: `ghostty/linux.conf`) |
 | 11 tmux plugins | ✓ | ✓ |
 | 12 Neovim plugins (`lazy-lock.json`) | ✓ | ✓ |
