@@ -9,13 +9,24 @@
 #   workspace.sh toggle <role> Ctrl-s h n / c / t: hide or show neovim / Claude /
 #                              the shell on its own (out of the window, still running)
 #   workspace.sh prune         hook: drop hidden panes whose window has closed
+#   workspace.sh branch <dir>  the bar: the folder's git branch
 #   workspace.sh branches      Ctrl-s w / s: record each window's git branch for the tree
 #
 # "Pop" remembers whether the column was hidden, so going back to the editor
 # hides it again: the side panes come up when wanted and get out of the way.
+
+# The bar's git branch (tmux/tmux.conf status-right): "  main" for the
+# folder, the commit when detached, nothing outside a repo. First, before any
+# tmux call: the bar runs it every status-interval, so it does only git.
+if [ "$1" = branch ]; then
+  br=$(git -C "$2" symbolic-ref --short -q HEAD 2>/dev/null || git -C "$2" rev-parse --short HEAD 2>/dev/null)
+  [ -n "$br" ] && printf '  %s' "$br"
+  exit 0
+fi
+
 # The window the key was pressed in: the bindings pass it (#{window_id}), so
 # nothing depends on which session tmux would call current.
-W=${WS_WIN:-$(tmux display -p -t "$W" '#{window_id}')}
+W=${WS_WIN:-$(tmux display -p '#{window_id}')}
 opt() { tmux show -wqv -t "$W" "@ws_$1"; }
 STASH=_ws_hidden   # where hidden panes wait (Ctrl-s h); kept out of every list
 
@@ -31,13 +42,18 @@ fi
 # Ctrl-s w / s run this first: tmux can't call git while drawing the tree, so
 # each window's branch (of its active pane's folder) is recorded as @ws_branch.
 if [ "$1" = branches ]; then
+  # All windows at once, not one after another: the tree waits for this.
   tmux list-windows -a -F '#{window_id} #{pane_current_path}' | while read -r id dir; do
-    br=$(git -C "$dir" branch --show-current 2>/dev/null)
-    [ -n "$br" ] || br=$(git -C "$dir" rev-parse --short HEAD 2>/dev/null)
-    if [ -n "$br" ]; then tmux set -w -t "$id" @ws_branch "$br"; else tmux set -wu -t "$id" @ws_branch; fi
+    {
+      br=$(git -C "$dir" symbolic-ref --short -q HEAD 2>/dev/null || git -C "$dir" rev-parse --short HEAD 2>/dev/null)
+      if [ -n "$br" ]; then tmux set -w -t "$id" @ws_branch "$br"; else tmux set -wu -t "$id" @ws_branch; fi
+    } &
   done
-  # And give windows opened before colour tags existed a tag of their own.
-  zsh -c '. ~/.zsh.d/workspace.zsh && _ws_tag_all' 2>/dev/null
+  wait
+  # And give windows opened before colour tags existed a tag of their own. In
+  # the background: the first pass over many untagged windows takes most of a
+  # second, and the tree must not wait for it (they show from the next look).
+  zsh -c '. ~/.zsh.d/workspace.zsh && _ws_tag_all' >/dev/null 2>&1 &
   exit 0
 fi
 

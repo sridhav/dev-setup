@@ -272,7 +272,7 @@ Markdown and commit messages wrap and spell check by themselves. Files reopen wh
 
 Prefix is **`Ctrl-s`**: press it, let go, then the key. The mouse works for everything (click panes, drag borders, wheel to scroll).
 
-The bar at the top has no tabs. Left: the window you're in (green), then `3/6 · 2 sessions` (window 3 of 6, sessions open). Right: folder and session number (red while the prefix is held). To see everything that's open, use `Ctrl-s w`.
+The bar at the top has no tabs, and a blank row under it. Left: the window you're in (in its project's colour), then `3/6 · 2 sessions` (window 3 of 6, sessions open), then only when there's something to say: `󰂞 2 waiting` (windows that rang: Claude finished or is asking) and `󰘓 hidden: nvim` (panes this window hid with `Ctrl-s h`). Right: `HIDE …` while `Ctrl-s h` waits for its letter, the folder and its git branch, and the session number (red while the prefix is held). To see everything that's open, use `Ctrl-s w`.
 
 | Key | Does |
 |---|---|
