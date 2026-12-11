@@ -275,7 +275,7 @@ The bar at the top has no tabs. Left: the window you're in (green), then `3/6 ·
 
 | Key | Does |
 |---|---|
-| `Ctrl-s w` | **What's open:** every session and window as a tree with a live preview. `j`/`k` or arrows move, `Enter` opens, `x` closes, `/` searches |
+| `Ctrl-s w` | **What's open:** every session and window as a tree with a live preview. Each row: what runs where, pane count, last used, and `needs you` when an agent rang. `j`/`k` or arrows move, `Enter` opens, `x` closes, `/` searches |
 | `Ctrl-s s` | Same tree, sessions folded |
 | `Ctrl-s c` | New window, same directory |
 | `Ctrl-s n` / `p` / `1-9` | Next / previous / numbered window (numbered from 1) |
