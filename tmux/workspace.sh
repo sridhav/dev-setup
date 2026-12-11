@@ -82,7 +82,7 @@ stash() {
   tmux break-pane -d -s "$p" -t "$STASH:"
   sw=$(tmux display -p -t "$p" '#{window_id}')
   tmux set -w -t "$sw" @ws_owner "$win" \; set -w -t "$sw" window-size manual \; resize-window -t "$sw" -x "$pw" -y "$ph" \; resize-pane -t "$p" -x "$pw" -y "$ph"
-  [ -n "$placeholder" ] && tmux kill-window -t "$placeholder"
+  if [ -n "$placeholder" ]; then tmux kill-window -t "$placeholder"; fi
 }
 unstash() {
   p=$(opt "$1")
@@ -187,3 +187,4 @@ case "$1" in
     fi
     ;;
 esac
+exit 0
