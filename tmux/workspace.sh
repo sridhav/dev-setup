@@ -6,6 +6,8 @@
 #   workspace.sh pop claude    Ctrl-s i: pop up Claude and jump in; again: back
 #   workspace.sh pop term      Ctrl-s t: same for the shell
 #   workspace.sh pop editor    Ctrl-s e: back to the editor; restarts nvim if it quit
+#   workspace.sh toggle <role> Ctrl-s h e / i / t: hide or show the editor / Claude /
+#                              the shell on its own (shrunk to a sliver, still running)
 #   workspace.sh branches      Ctrl-s w / s: record each window's git branch for the tree
 #
 # "Pop" remembers whether the column was hidden, so going back to the editor
@@ -31,14 +33,78 @@ if [ -z "$editor" ]; then
   exit 0
 fi
 
+alive() { [ -n "$1" ] && tmux list-panes -F '#{pane_id}' | grep -qx -- "$1"; }
+
+# Lay the window out again from the @ws_hid_* flags: a hidden pane shrinks to
+# one cell (its program keeps running), the others share the room. Shown, the
+# sizes are the ones the workspace was built with: editor 60%, Claude 70% of
+# the column.
+layout() {
+  [ "$(tmux display -p '#{window_zoomed_flag}')" = 1 ] && tmux resize-pane -Z
+  w=$(tmux display -p '#{window_width}'); h=$(tmux display -p '#{window_height}')
+  claude=$(opt claude); term=$(opt term)
+  alive "$claude" || claude=; alive "$term" || term=
+  hc=$(opt hid_claude); ht=$(opt hid_term)
+  [ -n "$claude" ] || hc=1; [ -n "$term" ] || ht=1
+  if [ -z "$claude$term" ]; then return; fi
+  if [ "$(opt hid_editor)" = 1 ]; then ew=1
+  elif [ "$hc" = 1 ] && [ "$ht" = 1 ]; then ew=$((w - 2))
+  else ew=$((w * 60 / 100)); fi
+  tmux resize-pane -t "$editor" -x "$ew"
+  if [ -n "$claude" ] && [ -n "$term" ]; then
+    if [ "$hc" = 1 ] && [ "$ht" != 1 ]; then ch=1
+    elif [ "$ht" = 1 ] && [ "$hc" != 1 ]; then ch=$((h - 2))
+    else ch=$((h * 70 / 100)); fi
+    tmux resize-pane -t "$claude" -y "$ch"
+  fi
+}
+
 case "$1" in
+  toggle)
+    role=$2
+    if ! alive "$(opt "$role")"; then
+      case $role in claude) k=i ;; term) k=t ;; *) k=e ;; esac
+      tmux display "No $role pane here (Ctrl-s $k brings it back)"
+      exit 0
+    fi
+    if [ "$(opt "hid_$role")" = 1 ]; then
+      tmux set -wu "@ws_hid_$role"
+      layout
+      tmux select-pane -t "$(opt "$role")"
+      exit 0
+    fi
+    # Keep at least one pane in view.
+    n=0
+    for r in editor claude term; do
+      [ "$r" = "$role" ] && continue
+      alive "$(opt "$r")" && [ "$(opt "hid_$r")" != 1 ] && n=$((n + 1))
+    done
+    if [ "$n" = 0 ]; then
+      tmux display "That would hide everything: show another pane first"
+      exit 0
+    fi
+    tmux set -w "@ws_hid_$role" 1
+    layout
+    # Focus off the pane that just went away.
+    if [ "$(tmux display -p '#{pane_id}')" = "$(opt "$role")" ]; then
+      for r in editor claude term; do
+        p=$(opt "$r")
+        if [ "$r" != "$role" ] && alive "$p" && [ "$(opt "hid_$r")" != 1 ]; then
+          tmux select-pane -t "$p"; break
+        fi
+      done
+    fi
+    ;;
   hide)
     tmux set -wu @ws_popped
     tmux select-pane -t "$editor" \; resize-pane -Z -t "$editor"
     ;;
   pop)
     target=$(opt "$2")
-    alive() { [ -n "$1" ] && tmux list-panes -F '#{pane_id}' | grep -qx -- "$1"; }
+    # Popping a pane hidden with Ctrl-s h shows it again.
+    if [ "$(opt "hid_$2")" = 1 ]; then
+      tmux set -wu "@ws_hid_$2"; layout
+    fi
     # Closed with `exit`? Make it again, in its place: Claude above the shell,
     # or the shell below Claude, or the whole column if both are gone.
     if ! alive "$target"; then
