@@ -6,7 +6,7 @@
 #   workspace.sh pop claude    Ctrl-s i: pop up Claude and jump in; again: back
 #   workspace.sh pop term      Ctrl-s t: same for the shell
 #   workspace.sh pop editor    Ctrl-s e: back to the editor; restarts nvim if it quit
-#   workspace.sh toggle <role> Ctrl-s h e / i / t: hide or show the editor / Claude /
+#   workspace.sh toggle <role> Ctrl-s h n / c / t: hide or show neovim / Claude /
 #                              the shell on its own (shrunk to a sliver, still running)
 #   workspace.sh branches      Ctrl-s w / s: record each window's git branch for the tree
 #

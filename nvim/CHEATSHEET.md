@@ -278,7 +278,7 @@ The bar at the top has no tabs. Left: the window you're in (green), then `3/6 ·
 |---|---|
 | `nvim` (in tmux) | **Workspace:** editor left, Claude top right, shell bottom right. New windows stay a plain shell until you type `nvim`. **Colour tags:** each project gets its own theme colour, shown as a chip with the window number in the bar, the `Ctrl-s w` tree and the list below, and its windows share it. Typing `nvim` in a folder that's already open lists every window on it with its branch: `↑/↓` (or `j/k`) to move, `Enter` to jump there or pick "New workspace here", `Esc` to cancel. Quitting nvim leaves Claude and the shell running; `Ctrl-s &` closes the whole window |
 | `Ctrl-s a` | Hide / show the Claude + shell column |
-| `Ctrl-s h` then `e` / `i` / `t` | Hide / show just the editor / Claude / the shell (it keeps running, shrunk to a sliver; the others take the room). Same keys again bring it back; so does its pop key |
+| `Ctrl-s h` then `n` / `c` / `t` | Hide / show just neovim / Claude / the terminal (it keeps running, shrunk to a sliver; the others take the room). Same keys again bring it back; so does its pop key |
 | `Ctrl-s e` | Back to the editor; quit nvim? this reopens it |
 | `Ctrl-s i` / `Ctrl-s t` | Pop up Claude / the shell and jump in; same key goes back (and re-hides). Exited or closed it? The same key brings it back |
 | `Ctrl-s w` | **What's open:** every session and window as a tree with a live preview. Each row: project colour chip, what runs where, git branch, folder (shortened from the front when long), pane count, last used, and `needs you` when an agent rang. `j`/`k` or arrows move, `Enter` opens, `x` closes, `/` searches |
