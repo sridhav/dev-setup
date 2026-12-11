@@ -52,7 +52,7 @@ the bubbles are bar, not bubble. Those were `@thm_mantle` — Catppuccin's look,
 band a whisker under the page — which is 6 levels on a pale theme (`#ecebea`
 against `#f2f1ef` on Kanso Pearl): too little to read as a deliberate band, and
 enough to read as tmux and the terminal disagreeing. Every non-bubble `bg=` in
-`status-style`, `window-status-format`, `window-status-current-format` and
+`status-style`, `status-left` and
 `status-right` is `@thm_base` for that reason, and so is the dotted rule on
 `status-format[1]`. The bubbles are untouched; they float on the page instead of
 on a strip of their own.
