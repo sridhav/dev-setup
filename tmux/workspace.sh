@@ -6,22 +6,22 @@
 #   workspace.sh pop claude    Ctrl-s i: pop up Claude and jump in; again: back
 #   workspace.sh pop term      Ctrl-s t: same for the shell
 #   workspace.sh pop editor    Ctrl-s e: back to the editor; restarts nvim if it quit
-#   workspace.sh init <pane>   tmux hook: make a new window a workspace
+#   workspace.sh branches      Ctrl-s w / s: record each window's git branch for the tree
 #
 # "Pop" remembers whether the column was hidden, so going back to the editor
 # hides it again: the side panes come up when wanted and get out of the way.
 opt() { tmux show -wqv "@ws_$1"; }
 
-# Every new window or session becomes a workspace (hooks in tmux/tmux.conf):
-# type nvim into its shell, and the zsh nvim function builds the panes. Left
-# alone: a window started with its own command (new-window htop), and one
-# that is already a workspace. The leading space keeps it out of history.
-if [ "$1" = init ]; then
-  pane=$2
-  [ -n "$pane" ] || exit 0
-  [ -z "$(tmux show -wqv -t "$pane" @ws_editor)" ] || exit 0
-  [ -z "$(tmux display -p -t "$pane" '#{pane_start_command}')" ] || exit 0
-  tmux send-keys -t "$pane" " DEV_WS_NEW=1 nvim" Enter
+# Ctrl-s w / s run this first: tmux can't call git while drawing the tree, so
+# each window's branch (of its active pane's folder) is recorded as @ws_branch.
+if [ "$1" = branches ]; then
+  tmux list-windows -a -F '#{window_id} #{pane_current_path}' | while read -r id dir; do
+    br=$(git -C "$dir" branch --show-current 2>/dev/null)
+    [ -n "$br" ] || br=$(git -C "$dir" rev-parse --short HEAD 2>/dev/null)
+    if [ -n "$br" ]; then tmux set -w -t "$id" @ws_branch "$br"; else tmux set -wu -t "$id" @ws_branch; fi
+  done
+  # And give windows opened before colour tags existed a tag of their own.
+  zsh -c '. ~/.zsh.d/workspace.zsh && _ws_tag_all' 2>/dev/null
   exit 0
 fi
 
