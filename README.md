@@ -42,6 +42,7 @@ The same numbered steps in the same order on every machine. Where macOS and Linu
 | 14 Docker | runs via colima (`colima start`) | Docker Engine from Docker's apt repo, service enabled, you're added to the `docker` group |
 | 15 Default terminal | Ghostty opens shell scripts (`duti`) | `x-terminal-emulator` + the GNOME/Cinnamon default-terminal setting |
 | 16 Claude Code CLI | Anthropic's installer → `~/.local/bin/claude` | same installer, same path |
+| 17 Remove retired tools (`RETIRED` in `sh/lib.sh`) | e.g. `~/.nvm` once Node from mise works | same |
 
 The JetBrains Mono Nerd Font is required, because the Ghostty config uses it. Step 04 fails if it's missing.
 

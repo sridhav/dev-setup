@@ -18,5 +18,13 @@ else
   run mise use -g "node@$NODE_VERSION"
   ok "node $NODE_VERSION"
 fi
-# Left alone on purpose: an old ~/.nvm. Delete it by hand once Node from mise
-# works (`rm -rf ~/.nvm`); nothing here reads it any more.
+
+# Coming from nvm: carry its global npm tools (vercel, ...) over to this Node,
+# so step 17 can remove ~/.nvm without taking them with it.
+((DRY_RUN)) && ! mise where "node@$NODE_VERSION" >/dev/null 2>&1 && exit 0
+missing="$(nvm_globals_missing)"
+if [[ -n "$missing" ]]; then
+  # shellcheck disable=SC2086 # one word per package
+  run mise exec "node@$NODE_VERSION" -- npm install -g $missing
+  ok "npm globals moved from nvm: $missing"
+fi

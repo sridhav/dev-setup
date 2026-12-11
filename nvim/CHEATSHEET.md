@@ -276,6 +276,10 @@ The bar at the top has no tabs. Left: the window you're in (green), then `3/6 ·
 
 | Key | Does |
 |---|---|
+| `nvim` (in tmux) | **Workspace:** editor left, Claude top right, shell bottom right. If nvim is already open for this folder: `Enter` jumps there, `n` opens a new workspace. Quitting nvim leaves Claude and the shell running; `Ctrl-s &` closes the whole window |
+| `Ctrl-s a` | Hide / show the Claude + shell column |
+| `Ctrl-s e` | Back to the editor; quit nvim? this reopens it |
+| `Ctrl-s i` / `Ctrl-s t` | Pop up Claude / the shell and jump in; same key goes back (and re-hides). Exited or closed it? The same key brings it back |
 | `Ctrl-s w` | **What's open:** every session and window as a tree with a live preview. Each row: what runs where, pane count, last used, and `needs you` when an agent rang. `j`/`k` or arrows move, `Enter` opens, `x` closes, `/` searches |
 | `Ctrl-s s` | Same tree, sessions folded |
 | `Ctrl-s c` | New window, same directory |

@@ -190,6 +190,19 @@ OMZ_THEMES=(
 )
 NODE_VERSION="24"
 
+# What this setup used to install and no longer does. Step 17 removes each one
+# from every machine (`make update` runs it), but only once the check -- the
+# replacement working -- passes, so a machine is never left without the tool.
+# Add a line when you drop something; never delete one (a machine that has not
+# updated in months still needs it).
+#   "path|<path>|<check>"     delete <path>
+#   "brew|<formula>|<check>"  brew uninstall, unless another formula needs it
+RETIRED=(
+  # nvm -> mise (2026-12). Step 09 moves nvm's global npm tools first; this
+  # waits until it has.
+  "path|$HOME/.nvm|mise which node && [ -z \"\$(nvm_globals_missing)\" ]"
+)
+
 # repo path -> target path
 LINKS=(
   "zsh/zshrc|$HOME/.zshrc"
@@ -213,6 +226,8 @@ LINKS=(
   "zsh/zsh.d/lazygit.zsh|$HOME/.zsh.d/lazygit.zsh"
   "zsh/zsh.d/zoxide.zsh|$HOME/.zsh.d/zoxide.zsh"
   "zsh/zsh.d/sesh.zsh|$HOME/.zsh.d/sesh.zsh"
+  "zsh/zsh.d/workspace.zsh|$HOME/.zsh.d/workspace.zsh"
+  "tmux/workspace.sh|$HOME/.config/tmux/workspace.sh"
   "ghostty/config|$HOME/.config/ghostty/config"
   # Keybindings etc. that differ per OS; the shared config includes platform.conf.
   "$GHOSTTY_PLATFORM|$HOME/.config/ghostty/platform.conf"
@@ -263,6 +278,25 @@ skip() { printf '  \033[90m• %s (already present)\033[0m\n' "$*"; }
 info() { printf '  \033[34m→\033[0m %s\n' "$*"; }
 warn() { printf '  \033[33m!\033[0m %s\n' "$*"; }
 run()  { if ((DRY_RUN)); then info "would run: $*"; else "$@"; fi; }
+
+# Global npm packages installed under nvm's Node that mise's Node doesn't have
+# yet, space-separated (npm and corepack ship with Node and are left out).
+# Step 09 installs them; step 17 only retires ~/.nvm once this prints nothing.
+nvm_globals_missing() {
+  local dest mods pkg name missing=""
+  dest="$(mise where "node@$NODE_VERSION" 2>/dev/null)/lib/node_modules"
+  for mods in "$HOME"/.nvm/versions/node/*/lib/node_modules; do
+    [[ -d "$mods" ]] || continue
+    for pkg in "$mods"/[!@]* "$mods"/@*/*; do
+      [[ -d "$pkg" ]] || continue
+      name="${pkg#"$mods"/}"
+      case "$name" in npm | corepack) continue ;; esac
+      [[ -d "$dest/$name" ]] && continue
+      case " $missing " in *" $name "*) ;; *) missing="$missing $name" ;; esac
+    done
+  done
+  echo "${missing# }"
+}
 
 # Each script runs in its own process, so put Homebrew on PATH here.
 load_brew() {

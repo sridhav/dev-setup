@@ -13,7 +13,7 @@ Changes reach the other machines by git: `make push` on one, `make update` on ea
 | Path | Purpose |
 | --- | --- |
 | `sh/packages.sh` | The only package lists: `FORMULAE` (Homebrew, macOS + Linux), `MACOS_FORMULAE`, `CASKS` (macOS apps/fonts), `APT_PACKAGES` (Ubuntu/Mint basics). |
-| `sh/lib.sh` | Shared settings (`OMZ_PLUGINS`, `OMZ_THEMES`, `LINKS`, `BACKUP_PATHS`, `NODE_VERSION`), OS detection and per-OS paths (`OS`, `is_macos`, `is_linux`, `FONT_DIR`, `JETBRAINS_FONT`, `LAZYGIT_CONFIG`, `GHOSTTY_PLATFORM`, `BREW_FORMULAE`), theme detection (`THEME_CACHE`, `detect_appearance`, `flavour_for`), and helpers (`step`, `ok`, `skip`, `info`, `warn`, `run`, `as_root`, `apt_installed`, `set_aside`, `git_clone`). |
+| `sh/lib.sh` | Shared settings (`OMZ_PLUGINS`, `OMZ_THEMES`, `LINKS`, `BACKUP_PATHS`, `NODE_VERSION`, `RETIRED`), OS detection and per-OS paths (`OS`, `is_macos`, `is_linux`, `FONT_DIR`, `JETBRAINS_FONT`, `LAZYGIT_CONFIG`, `GHOSTTY_PLATFORM`, `BREW_FORMULAE`), theme detection (`THEME_CACHE`, `detect_appearance`, `flavour_for`), and helpers (`step`, `ok`, `skip`, `info`, `warn`, `run`, `as_root`, `apt_installed`, `set_aside`, `git_clone`). |
 | `sh/install.sh` | Runs `sh/steps/[0-9][0-9]-*.sh` in filename order. Flags: `--dry-run`, `--force`. |
 | `sh/steps/NN-name.sh` | One install step per file. Each one can run on its own. |
 | `sh/{update,plugins,upgrade,push,backup,status,brew-diff}.sh` | The day-to-day commands. |
@@ -42,6 +42,7 @@ Changes reach the other machines by git: `make push` on one, `make update` on ea
 | `lazygit/config.yml` → `$LAZYGIT_CONFIG` (macOS `~/Library/Application Support/lazygit/`, Linux `~/.config/lazygit/`) | lazygit, Catppuccin Mocha (blue accent) — the dark flavour, and the fallback when `$LG_CONFIG_FILE` is unset. `lazygit/theme-latte.yml` is layered over it in light mode by `zsh/zsh.d/lazygit.zsh`; keep the two files' keys in step. Used by Neovim's `<leader>gg`. |
 | `k9s/skins/catppuccin-{mocha,latte}.yaml` → `$K9S_CONFIG_DIR/skins/` (macOS `~/Library/Application Support/k9s/`, Linux `~/.config/k9s/`) | k9s skins, one per Catppuccin flavour. Only the skins are tracked; `zsh/zsh.d/k9s.zsh` sets `K9S_SKIN` to `catppuccin-$DEV_SETUP_FLAVOUR`, which is why no k9s config file is needed; its `k9s` wrapper re-reads the flavour at launch so a shell opened before `make light` still gets the right skin. Do **not** track the rest of that directory: k9s rewrites `config.yaml` itself (so a symlinked tracked file would leave every machine dirty, and `update.sh` refuses to run on a dirty tree), and `clusters/` holds one directory per cluster **named after its full ARN**. Kubeconfig is never managed: k9s reads `$KUBECONFIG` or `~/.kube/config`. |
 | `sesh/sesh.toml` → `~/.config/sesh/sesh.toml` | sesh, the tmux session picker (`Ctrl-s o`, bound in `tmux/tmux.conf`), built-in picker so no fzf. Needs zoxide (`zsh/zsh.d/zoxide.zsh`) for its folder list. `zsh/zsh.d/sesh.zsh` adds Alt-s in the shell. Sessions opened through sesh are named after the git repo, plain `tmux` ones keep numbers; either way the tmux bar shows a session *number* (ID + 1), which the owner prefers over names. Machine-specific project paths don't belong here. |
+| `zsh/zsh.d/workspace.zsh` → `~/.zsh.d/`, `tmux/workspace.sh` → `~/.config/tmux/` | `nvim` inside tmux builds a workspace: editor left, Claude top right, shell bottom right, one set per window, tied to the editor; quitting nvim leaves them up and `Ctrl-s e` brings it back. If an editor is already open for the folder it offers to jump there. `Ctrl-s a` hides the side column, `Ctrl-s i` / `Ctrl-s t` / `Ctrl-s e` pop Claude / the shell / the editor, re-creating any that was closed. Pane IDs live in window options `@ws_editor`, `@ws_claude`, `@ws_term`. |
 | `opencode/tui.json` → `~/.config/opencode/tui.json` | opencode TUI theme: `catppuccin` with `"mode": "system"`, so opencode follows the terminal itself and this file never has to change per flavour. Do not put `opencode.json` here: providers and MCP tokens stay machine-only at `~/.config/opencode/opencode.json` (untracked). |
 
 ## Rules (don't break these)
@@ -91,6 +92,9 @@ Changes reach the other machines by git: `make push` on one, `make update` on ea
 **Add a tmux plugin**
 - Add `set -g @plugin 'owner/name'` to `tmux/tmux.conf`. Step 11 installs it on every machine.
 - If it adds or changes keys, update the tmux section of `nvim/CHEATSHEET.md`. The same goes for Ghostty keybindings: change both `ghostty/macos.conf` and `ghostty/linux.conf`, plus the Ghostty table in the cheat sheet.
+
+**Drop a tool the setup used to install**
+- Remove it from wherever it was installed, then add a line to `RETIRED` in `sh/lib.sh` with a check that its replacement works. Step 17 removes it from every machine on `make update`, and only once that check passes. Never delete a `RETIRED` line: a machine that hasn't updated in months still needs it.
 
 **Add an install step**
 - Create `sh/steps/NN-name.sh` using the header in rule 7 and make it executable (`chmod +x`).
