@@ -276,7 +276,7 @@ The bar at the top has no tabs. Left: the window you're in (green), then `3/6 ·
 
 | Key | Does |
 |---|---|
-| `nvim` (in tmux) | **Workspace:** editor left, Claude top right, shell bottom right. If nvim is already open for this folder: `Enter` jumps there, `n` opens a new workspace. Quitting nvim leaves Claude and the shell running; `Ctrl-s &` closes the whole window |
+| New window / session | **Always a workspace:** editor left, Claude top right, shell bottom right (your own splits stay plain). Typing `nvim` does the same. If nvim is already open for this folder: `Enter` jumps there, `n` opens a new workspace. Quitting nvim leaves Claude and the shell running; `Ctrl-s &` closes the whole window |
 | `Ctrl-s a` | Hide / show the Claude + shell column |
 | `Ctrl-s e` | Back to the editor; quit nvim? this reopens it |
 | `Ctrl-s i` / `Ctrl-s t` | Pop up Claude / the shell and jump in; same key goes back (and re-hides). Exited or closed it? The same key brings it back |

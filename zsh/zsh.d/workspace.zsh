@@ -1,5 +1,6 @@
-# `nvim` inside tmux opens a workspace: the editor on the left, Claude Code top
-# right and a shell under it, all in this window and tied to this editor.
+# Every tmux window is a workspace: the editor on the left, Claude Code top
+# right and a shell under it. A tmux hook (tmux/tmux.conf) types ` nvim` into
+# each new window, which builds it; typing nvim yourself does the same.
 #
 #   - One per window: running nvim again reuses the panes, never adds more.
 #   - Already open? If an editor is running for this folder (or in this
@@ -15,6 +16,10 @@
 
 nvim() {
   [[ -n $TMUX && -n $TMUX_PANE ]] || { command nvim "$@"; return }
+  if [[ -n $DEV_WS_FILES && $# -eq 0 ]]; then
+    eval "set -- $DEV_WS_FILES"
+  fi
+  unset DEV_WS_FILES
 
   local here=$PWD win line ans
   win=$(tmux display -p -t "$TMUX_PANE" '#{window_id}')
@@ -36,7 +41,9 @@ nvim() {
     # its own window, so the two never share (or close) each other's Claude
     # and shell; otherwise it is built right here.
     if [[ ${f[2]} == $win ]]; then
-      tmux new-window -c "$here" \; send-keys "DEV_WS_NEW=1 nvim ${(j: :)${(q)@}}" Enter
+      # The new window builds its own workspace (tmux hook); the files to open
+      # ride along in DEV_WS_FILES.
+      tmux new-window -c "$here" -e "DEV_WS_FILES=${(j: :)${(q)@}}"
       return
     fi
   fi

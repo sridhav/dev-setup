@@ -6,10 +6,24 @@
 #   workspace.sh pop claude    Ctrl-s i: pop up Claude and jump in; again: back
 #   workspace.sh pop term      Ctrl-s t: same for the shell
 #   workspace.sh pop editor    Ctrl-s e: back to the editor; restarts nvim if it quit
+#   workspace.sh init <pane>   tmux hook: make a new window a workspace
 #
 # "Pop" remembers whether the column was hidden, so going back to the editor
 # hides it again: the side panes come up when wanted and get out of the way.
 opt() { tmux show -wqv "@ws_$1"; }
+
+# Every new window or session becomes a workspace (hooks in tmux/tmux.conf):
+# type nvim into its shell, and the zsh nvim function builds the panes. Left
+# alone: a window started with its own command (new-window htop), and one
+# that is already a workspace. The leading space keeps it out of history.
+if [ "$1" = init ]; then
+  pane=$2
+  [ -n "$pane" ] || exit 0
+  [ -z "$(tmux show -wqv -t "$pane" @ws_editor)" ] || exit 0
+  [ -z "$(tmux display -p -t "$pane" '#{pane_start_command}')" ] || exit 0
+  tmux send-keys -t "$pane" " DEV_WS_NEW=1 nvim" Enter
+  exit 0
+fi
 
 editor=$(opt editor)
 if [ -z "$editor" ]; then
