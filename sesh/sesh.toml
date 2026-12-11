@@ -4,6 +4,9 @@
 # (or switches to) a session there, named after the git repo or folder.
 # Colors come from the terminal, so it's Catppuccin Mocha via Ghostty.
 
+# _ws_hidden holds panes hidden with Ctrl-s h (tmux/workspace.sh): not a place to go.
+blacklist = ["_ws_hidden"]
+
 # Built-in picker; no fzf needed.
 [tui]
 prompt = "\uf0e7 "

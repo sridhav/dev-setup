@@ -30,7 +30,7 @@ _ws_key() { print -n ${$(git -C "$1" rev-parse --show-toplevel 2>/dev/null):-$1}
 _ws_accent() {
   local key=$(_ws_key "$1") line c n taken
   local -a open
-  open=("${(@f)$(tmux list-windows -a -F '#{@ws_key}|#{@ws_color}')}")
+  open=("${(@f)$(tmux list-windows -a -f '#{!=:#{session_name},_ws_hidden}' -F '#{@ws_key}|#{@ws_color}')}")
   for line in $open; do
     c=${line#*|}
     [[ ${line%%|*} == $key && $c == '#{@tag_'* ]] && { print -n $c; return }
@@ -47,7 +47,7 @@ _ws_accent() {
 # this through tmux/workspace.sh, so windows opened before tags join in).
 _ws_tag_all() {
   local id dir
-  tmux list-windows -a -F '#{window_id}|#{@ws_color}|#{pane_current_path}' | while IFS='|' read -r id c dir; do
+  tmux list-windows -a -f '#{!=:#{session_name},_ws_hidden}' -F '#{window_id}|#{@ws_color}|#{pane_current_path}' | while IFS='|' read -r id c dir; do
     [[ $c == '#{@tag_'* ]] && continue   # already on the palette
     tmux set -w -t "$id" @ws_color "$(_ws_accent "$dir")" \; set -w -t "$id" @ws_key "$(_ws_key "$dir")"
   done
@@ -113,13 +113,18 @@ nvim() {
   local here=$PWD win line ans
   [[ $# -eq 1 && -d $1 ]] && here=${1:A}
   win=$(tmux display -p -t "$TMUX_PANE" '#{window_id}')
+  # This window's editor is hidden (Ctrl-s h n): bring it back, not a second one.
+  if [[ $# -eq 0 && $(tmux show -wqv -t "$win" @ws_hid_editor) == 1 ]]; then
+    WS_WIN=$win ~/.config/tmux/workspace.sh toggle editor
+    return
+  fi
 
   # Editors open on this folder (list them all), and whether this window
   # already has one (its Claude and shell belong to that editor).
   local -a hits f
   local panes mine
   panes=$(tmux list-panes -a -F '#{pane_id}|#{window_id}|#{window_index}|#{window_name}|#{pane_current_command}|#{pane_current_path}|#{t/p:window_activity}|#{session_name}')
-  hits=("${(@f)$(print -r -- $panes | awk -F'|' -v d="$here" -v me="$TMUX_PANE" '$1 != me && $5 == "nvim" && $6 == d')}")
+  hits=("${(@f)$(print -r -- $panes | awk -F'|' -v d="$here" -v me="$TMUX_PANE" '$1 != me && $5 == "nvim" && $6 == d && $8 != "_ws_hidden"')}")
   hits=(${hits:#})
   mine=$(print -r -- $panes | awk -F'|' -v w="$win" -v me="$TMUX_PANE" '$1 != me && $5 == "nvim" && $2 == w { print $1; exit }')
 
