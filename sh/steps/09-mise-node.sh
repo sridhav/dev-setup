@@ -24,7 +24,17 @@ fi
 ((DRY_RUN)) && ! mise where "node@$NODE_VERSION" >/dev/null 2>&1 && exit 0
 missing="$(nvm_globals_missing)"
 if [[ -n "$missing" ]]; then
+  info "installing npm globals from nvm: $missing (needs registry.npmjs.org)"
+  # On a network with broken IPv6 and slow IPv4, Node gives each address 250 ms
+  # and times out on all of them, and npm then retries for minutes in silence.
+  # Give each address 5 s, and fail within a couple of minutes, not ten.
+  # Failing is fine: nothing is lost, step 17 keeps ~/.nvm until these are
+  # moved, and the next `make update` tries again.
   # shellcheck disable=SC2086 # one word per package
-  run mise exec "node@$NODE_VERSION" -- npm install -g $missing
-  ok "npm globals moved from nvm: $missing"
+  if run env NODE_OPTIONS="--network-family-autoselection-attempt-timeout=5000" \
+    mise exec "node@$NODE_VERSION" -- npm install -g --fetch-timeout=60000 --fetch-retries=1 $missing; then
+    ok "npm globals moved from nvm: $missing"
+  else
+    warn "couldn't reach the npm registry; ~/.nvm is kept and the next update tries again"
+  fi
 fi
