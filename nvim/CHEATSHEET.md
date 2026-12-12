@@ -97,7 +97,7 @@ Open files show as tabs along the top once there are two or more.
 
 ## File tree (snacks explorer)
 
-It's a picker: start typing in the tree to filter it, `Esc` to stop.
+It's a picker. To search it, press `/` (or `i`) to jump to its search box, type, pick with `Ctrl-j` / `Ctrl-k`, `Enter` to open; `Esc` goes back to the tree. Don't just start typing in the tree: its letters are commands (`d` deletes, `r` renames).
 
 | Key | Does |
 |---|---|
