@@ -5,7 +5,7 @@
 --
 --   catppuccin     light -> latte                 dark -> mocha
 --   cornea         light -> cornea light          dark -> cornea dark
---   cornea-clear / -clear-medium / -lens / -lens-vivid: their own light, cornea dark
+--   cornea-clear / -clear-medium / -lens / -lens-vivid / -soft: their own light, cornea dark
 --
 -- Mode and profile are read from the cache `make light` / `make dark` write, so Neovim
 -- never has to shell out.
@@ -43,6 +43,7 @@ local SCHEMES = {
   ["cornea-clear-medium"] = { light = "catppuccin", dark = "catppuccin" },
   ["cornea-lens"] = { light = "catppuccin", dark = "catppuccin" },
   ["cornea-lens-vivid"] = { light = "catppuccin", dark = "catppuccin" },
+  ["cornea-soft"] = { light = "catppuccin", dark = "catppuccin" },
 }
 
 -- Profiles whose themes were designed in this repo (ghostty/themes, CORNEA.md)
@@ -57,6 +58,7 @@ local ON_CATPPUCCIN = {
   ["cornea-clear-medium"] = true,
   ["cornea-lens"] = true,
   ["cornea-lens-vivid"] = true,
+  ["cornea-soft"] = true,
 }
 
 -- Profiles that set keywords and functions bold. Ghostty draws their bold in
@@ -131,6 +133,7 @@ local SLUGS = {
   ["cornea-clear-medium"] = { light = "cornea-clear-light", dark = "cornea-dark" },
   ["cornea-lens"] = { light = "cornea-lens-light", dark = "cornea-dark" },
   ["cornea-lens-vivid"] = { light = "cornea-lens-vivid-light", dark = "cornea-dark" },
+  ["cornea-soft"] = { light = "cornea-soft-light", dark = "cornea-dark" },
 }
 
 -- Validated against SLUGS rather than a second list, so adding a profile above

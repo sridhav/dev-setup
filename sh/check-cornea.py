@@ -39,6 +39,7 @@ TARGETS["lens-vivid"] = dict(TARGETS["light"], accent=(60, None), accent_surface
 PALETTES = [
     ("cornea-light", "light"), ("cornea-dark", "dark"),
     ("cornea-clear-light", "light"),
+    ("cornea-soft-light", "light"),
     ("cornea-lens-light", "lens"), ("cornea-lens-vivid-light", "lens-vivid"),
 ]
 MAX_HUES = 6

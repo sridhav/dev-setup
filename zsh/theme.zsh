@@ -27,6 +27,7 @@ typeset -gA DEV_SETUP_PROFILE_SLUGS=(
   cornea-clear-medium "cornea-clear-light cornea-dark"
   cornea-lens "cornea-lens-light cornea-dark"
   cornea-lens-vivid "cornea-lens-vivid-light cornea-dark"
+  cornea-soft "cornea-soft-light cornea-dark"
 )
 
 # These three answer in $REPLY rather than on stdout, zsh's convention for a

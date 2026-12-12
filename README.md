@@ -84,7 +84,7 @@ Configs are symlinked, so editing `~/.zshrc`, `~/.config/nvim/...` and so on edi
 - **Built for keratoconus:** `make light-cornea` switches to Cornea Light / Dark, designed in this repo to research-based
   contrast and colour targets rather than picked from a list. **[CORNEA.md](CORNEA.md)** has the rules, the evidence,
   the screen settings for lenses in and out, and the Dell UltraSharp monitor settings. Variants keep its rules with
-  easier-to-tell-apart colours (`make light-cornea-clear`, `make light-cornea-clear-medium`) or add more colour for
+  easier-to-tell-apart colours (`make light-cornea-clear`, `make light-cornea-clear-medium`), soft muted colours (`make light-cornea-soft`) or add more colour for
   lenses-in days (`make light-cornea-lens`, `make light-cornea-lens-vivid`).
 
 ## Version control
@@ -116,7 +116,7 @@ Put them in `~/.zsh.d/<name>.zsh`. The zshrc sources every `*.zsh` file there, a
 
 ## Themes
 
-`make theme` shows the active mode, profile and theme. `make light` / `make dark` switch mode, keeping the profile. `make catppuccin` and `make cornea` (and its variants `make cornea-clear`, `make cornea-clear-medium`, `make cornea-lens`, `make cornea-lens-vivid`) switch profile, keeping the mode. `make light-cornea-clear` and the rest of the `<mode>-<profile>` targets set both at once; `make light profile=cornea-clear` is the general form (`make light --cornea-clear` is not valid — make claims the flag itself).
+`make theme` shows the active mode, profile and theme. `make light` / `make dark` switch mode, keeping the profile. `make catppuccin` and `make cornea` (and its variants `make cornea-clear`, `make cornea-clear-medium`, `make cornea-soft`, `make cornea-lens`, `make cornea-lens-vivid`) switch profile, keeping the mode. `make light-cornea-clear` and the rest of the `<mode>-<profile>` targets set both at once; `make light profile=cornea-clear` is the general form (`make light --cornea-clear` is not valid — make claims the flag itself).
 
 **[THEMES.md](THEMES.md)** is the guide to the rest: how mode, profile and slug fit together, how to swap a profile's themes for different ones, how to add a profile, and what to check before pushing one.
 
@@ -137,7 +137,7 @@ sh/
   backup.sh               snapshot all configs
   status.sh               uncommitted changes + unlinked configs
   brew-diff.sh            brew packages missing from sh/packages.sh
-  theme.sh [light|dark] [--catppuccin|--cornea|--cornea-clear|--cornea-clear-medium|--cornea-lens|--cornea-lens-vivid]
+  theme.sh [light|dark] [--catppuccin|--cornea|--cornea-clear|--cornea-clear-medium|--cornea-lens|--cornea-lens-vivid|--cornea-soft]
                                      switch mode and/or theme profile; no argument prints both
   gen-theme.py "<theme>" <slug>       generate the per-theme colour files for a Ghostty theme
   check-cornea.py         check every cornea palette against CORNEA.md's targets
