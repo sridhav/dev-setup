@@ -10,7 +10,7 @@ SHELL := /bin/bash
 
 S := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))/sh
 
-.PHONY: help install force-install dry-run backup update plugins upgrade push status brew-diff version history rollback release personal remove-iterm2 theme light dark catppuccin scleral kanso-scleral light-catppuccin dark-catppuccin light-scleral dark-scleral light-kanso-scleral dark-kanso-scleral cornea light-cornea dark-cornea cornea-clear light-cornea-clear dark-cornea-clear cornea-clear-medium light-cornea-clear-medium dark-cornea-clear-medium cornea-lens light-cornea-lens dark-cornea-lens cornea-lens-vivid light-cornea-lens-vivid dark-cornea-lens-vivid
+.PHONY: help install force-install dry-run backup update plugins upgrade push status brew-diff version history rollback release personal remove-iterm2 theme light dark catppuccin scleral kanso-scleral light-catppuccin dark-catppuccin light-scleral dark-scleral light-kanso-scleral dark-kanso-scleral cornea light-cornea dark-cornea cornea-clear light-cornea-clear dark-cornea-clear cornea-clear-medium light-cornea-clear-medium dark-cornea-clear-medium cornea-lens light-cornea-lens dark-cornea-lens cornea-lens-vivid light-cornea-lens-vivid dark-cornea-lens-vivid kanso-paper light-kanso-paper dark-kanso-paper kanso-paper-soft light-kanso-paper-soft dark-kanso-paper-soft kanso-paper-distinct light-kanso-paper-distinct dark-kanso-paper-distinct kanso-paper-distinct-plus light-kanso-paper-distinct-plus dark-kanso-paper-distinct-plus kanso-paper-clear light-kanso-paper-clear dark-kanso-paper-clear
 
 help: ## Show this help
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[35m%-20s\033[0m %s\n", $$1, $$2}'
@@ -63,6 +63,21 @@ scleral: ## Scleral profile (No Clown Fiesta Light / Kanagawa Dragon), keeping t
 kanso-scleral: ## Kanso scleral profile (Kanso Pearl / Kanagawa Dragon), keeping the current mode
 	@$(S)/theme.sh --kanso-scleral
 
+kanso-paper: ## Kanso Paper: Kanso's page and colours, soft book-like ink, keeping the current mode
+	@$(S)/theme.sh --kanso-paper
+
+kanso-paper-soft: ## Kanso Paper Soft: softer still, like e-ink, keeping the current mode
+	@$(S)/theme.sh --kanso-paper-soft
+
+kanso-paper-distinct: ## Kanso Paper Distinct: Kanso's feel, hues spread evenly, keeping the current mode
+	@$(S)/theme.sh --kanso-paper-distinct
+
+kanso-paper-distinct-plus: ## Kanso Paper Distinct Plus: a little more colour, keeping the current mode
+	@$(S)/theme.sh --kanso-paper-distinct-plus
+
+kanso-paper-clear: ## Kanso Paper Clear: muted colours, the easiest to tell apart, keeping the current mode
+	@$(S)/theme.sh --kanso-paper-clear
+
 cornea: ## Cornea profile (Cornea Light / Dark, built for keratoconus), keeping the current mode
 	@$(S)/theme.sh --cornea
 
@@ -96,6 +111,36 @@ light-kanso-scleral: ## Light mode, Kanso Pearl (warmer low-scatter light)
 
 dark-kanso-scleral: ## Dark mode, Kanagawa Dragon (lowest halation)
 	@$(S)/theme.sh dark --kanso-scleral
+
+light-kanso-paper: ## Light mode, Kanso Paper
+	@$(S)/theme.sh light --kanso-paper
+
+dark-kanso-paper: ## Dark mode, Kanagawa Dragon
+	@$(S)/theme.sh dark --kanso-paper
+
+light-kanso-paper-soft: ## Light mode, Kanso Paper Soft
+	@$(S)/theme.sh light --kanso-paper-soft
+
+dark-kanso-paper-soft: ## Dark mode, Kanagawa Dragon
+	@$(S)/theme.sh dark --kanso-paper-soft
+
+light-kanso-paper-distinct: ## Light mode, Kanso Paper Distinct
+	@$(S)/theme.sh light --kanso-paper-distinct
+
+dark-kanso-paper-distinct: ## Dark mode, Kanagawa Dragon
+	@$(S)/theme.sh dark --kanso-paper-distinct
+
+light-kanso-paper-distinct-plus: ## Light mode, Kanso Paper Distinct Plus
+	@$(S)/theme.sh light --kanso-paper-distinct-plus
+
+dark-kanso-paper-distinct-plus: ## Dark mode, Kanagawa Dragon
+	@$(S)/theme.sh dark --kanso-paper-distinct-plus
+
+light-kanso-paper-clear: ## Light mode, Kanso Paper Clear
+	@$(S)/theme.sh light --kanso-paper-clear
+
+dark-kanso-paper-clear: ## Dark mode, Kanagawa Dragon
+	@$(S)/theme.sh dark --kanso-paper-clear
 
 light-cornea: ## Light mode, Cornea Light (the default to use; see CORNEA.md)
 	@$(S)/theme.sh light --cornea

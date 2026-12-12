@@ -88,6 +88,8 @@ Configs are symlinked, so editing `~/.zshrc`, `~/.config/nvim/...` and so on edi
   the screen settings for lenses in and out, and the Dell UltraSharp monitor settings. Variants keep its rules with
   easier-to-tell-apart colours (`make light-cornea-clear`, `make light-cornea-clear-medium`) or add more colour for
   lenses-in days (`make light-cornea-lens`, `make light-cornea-lens-vivid`).
+- **Like reading a book:** `make light-kanso-paper` and its variants (`-soft`, `-distinct`, `-distinct-plus`, `-clear`):
+  Kanso Pearl's page, softer ink and muted colours, in Neovim through Kanso's own colourscheme. See THEMES.md.
 
 ## Version control
 
@@ -118,7 +120,7 @@ Put them in `~/.zsh.d/<name>.zsh`. The zshrc sources every `*.zsh` file there, a
 
 ## Themes
 
-`make theme` shows the active mode, profile and theme. `make light` / `make dark` switch mode, keeping the profile. `make catppuccin`, `make scleral`, `make kanso-scleral`, `make cornea` (and its variants `make cornea-clear`, `make cornea-clear-medium`, `make cornea-lens`, `make cornea-lens-vivid`) switch profile, keeping the mode. `make light-kanso-scleral` and the rest of the `<mode>-<profile>` targets set both at once; `make light profile=scleral` is the general form (`make light --scleral` is not valid — make claims the flag itself).
+`make theme` shows the active mode, profile and theme. `make light` / `make dark` switch mode, keeping the profile. `make catppuccin`, `make scleral`, `make kanso-scleral`, `make cornea` (and its variants `make cornea-clear`, `make cornea-clear-medium`, `make cornea-lens`, `make cornea-lens-vivid`) and the Kanso Paper family (`make kanso-paper`, `-soft`, `-distinct`, `-distinct-plus`, `-clear`) switch profile, keeping the mode. `make light-kanso-scleral` and the rest of the `<mode>-<profile>` targets set both at once; `make light profile=scleral` is the general form (`make light --scleral` is not valid — make claims the flag itself).
 
 **[THEMES.md](THEMES.md)** is the guide to the rest: how mode, profile and slug fit together, how to swap a profile's themes for different ones, how to add a profile, and what to check before pushing one.
 
@@ -139,7 +141,7 @@ sh/
   backup.sh               snapshot all configs
   status.sh               uncommitted changes + unlinked configs
   brew-diff.sh            brew packages missing from sh/packages.sh
-  theme.sh [light|dark] [--catppuccin|--scleral|--kanso-scleral|--cornea|--cornea-clear|--cornea-clear-medium|--cornea-lens|--cornea-lens-vivid]
+  theme.sh [light|dark] [--catppuccin|--scleral|--kanso-scleral|--cornea|--cornea-clear|--cornea-clear-medium|--cornea-lens|--cornea-lens-vivid|--kanso-paper|--kanso-paper-soft|--kanso-paper-distinct|--kanso-paper-distinct-plus|--kanso-paper-clear]
                                      switch mode and/or theme profile; no argument prints both
   gen-theme.py "<theme>" <slug>       generate the per-theme colour files for a Ghostty theme
   check-cornea.py         check every cornea palette against CORNEA.md's targets

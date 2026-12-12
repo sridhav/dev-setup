@@ -1,0 +1,26 @@
+# Kanso Paper Distinct Plus: Kanso Paper Distinct with a little more colour (chroma 0.12).
+# The full 26-colour palette is theme-overrides/kanso-paper-distinct-plus.conf; this file is its 16
+# ANSI slots, which is what Ghostty and sh/gen-theme.py read. The bright colours
+# repeat the normal ones: six hues, no more.
+palette = 0=#545961
+palette = 1=#b15550
+palette = 2=#457f38
+palette = 3=#9f6401
+palette = 4=#3e73b7
+palette = 5=#8b60aa
+palette = 6=#0a7e7e
+palette = 7=#c7c6c5
+palette = 8=#7d818a
+palette = 9=#b15550
+palette = 10=#457f38
+palette = 11=#9f6401
+palette = 12=#3e73b7
+palette = 13=#8b60aa
+palette = 14=#0a7e7e
+palette = 15=#dedddc
+background = #f2f1ef
+foreground = #4b4f57
+cursor-color = #4b4f57
+cursor-text = #f2f1ef
+selection-background = #d5d4d3
+selection-foreground = #4b4f57

@@ -2,7 +2,7 @@
 # Switch the setup between Catppuccin Latte (light) and Mocha (dark).
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
-# usage: theme.sh [light|dark] [--catppuccin|--scleral|--kanso-scleral|--cornea|--cornea-clear|--cornea-clear-medium|--cornea-lens|--cornea-lens-vivid] [--dry-run]
+# usage: theme.sh [light|dark] [--catppuccin|--scleral|--kanso-scleral|--cornea|--cornea-clear|--cornea-clear-medium|--cornea-lens|--cornea-lens-vivid|--kanso-paper|--kanso-paper-soft|--kanso-paper-distinct|--kanso-paper-distinct-plus|--kanso-paper-clear] [--dry-run]
 #        theme.sh              prints the current mode, profile and slug, then exits
 #
 # With no --profile flag the active one is kept, so `theme.sh light` only moves
@@ -27,6 +27,11 @@ for arg in "$@"; do
     --cornea-clear-medium)  profile=cornea-clear-medium ;;
     --cornea-lens)   profile=cornea-lens ;;
     --cornea-lens-vivid)  profile=cornea-lens-vivid ;;
+    --kanso-paper) profile=kanso-paper ;;
+    --kanso-paper-soft) profile=kanso-paper-soft ;;
+    --kanso-paper-distinct) profile=kanso-paper-distinct ;;
+    --kanso-paper-distinct-plus) profile=kanso-paper-distinct-plus ;;
+    --kanso-paper-clear) profile=kanso-paper-clear ;;
     --catppuccin)     profile=catppuccin ;;
     *) flags+=("$arg") ;;
   esac

@@ -12,7 +12,7 @@ Three words carry everything:
 | --- | --- | --- |
 | **mode** | `light` or `dark`. The OS appearance is the source of truth. | `~/.cache/dev-setup/flavour` |
 | **profile** | A light/dark *pair* of themes, e.g. `catppuccin` = Latte + Mocha. | `~/.cache/dev-setup/profile` |
-| **slug** | The one theme a mode+profile resolves to: `latte`, `mocha`, `ncf-light`, `kanso-pearl`, `kanagawa-dragon`, `cornea-light`, `cornea-dark`, `cornea-clear-light`, `cornea-lens-light`, `cornea-lens-vivid-light`. | every per-theme filename |
+| **slug** | The one theme a mode+profile resolves to: `latte`, `mocha`, `ncf-light`, `kanso-pearl`, `kanagawa-dragon`, `cornea-light`, `cornea-dark`, `cornea-clear-light`, `cornea-lens-light`, `cornea-lens-vivid-light`, `kanso-paper`, `kanso-paper-soft`, `kanso-paper-distinct`, `kanso-paper-distinct-plus`, `kanso-paper-clear`. | every per-theme filename |
 
 The three profiles:
 
@@ -26,6 +26,11 @@ The three profiles:
 | `cornea-clear-medium` | Cornea Clear Medium Light (`cornea-clear-light`) | Cornea Dark (`cornea-dark`) |
 | `cornea-lens` | Cornea Lens Light (`cornea-lens-light`) | Cornea Dark (`cornea-dark`) |
 | `cornea-lens-vivid` | Cornea Lens Vivid Light (`cornea-lens-vivid-light`) | Cornea Dark (`cornea-dark`) |
+| `kanso-paper` | Kanso Paper (`kanso-paper`) | Kanagawa Dragon (`kanagawa-dragon`) |
+| `kanso-paper-soft` | Kanso Paper Soft (`kanso-paper-soft`) | Kanagawa Dragon (`kanagawa-dragon`) |
+| `kanso-paper-distinct` | Kanso Paper Distinct (`kanso-paper-distinct`) | Kanagawa Dragon (`kanagawa-dragon`) |
+| `kanso-paper-distinct-plus` | Kanso Paper Distinct Plus (`kanso-paper-distinct-plus`) | Kanagawa Dragon (`kanagawa-dragon`) |
+| `kanso-paper-clear` | Kanso Paper Clear (`kanso-paper-clear`) | Kanagawa Dragon (`kanagawa-dragon`) |
 
 `cornea` is the one profile **designed** rather than picked. Its two Ghostty
 themes live in `ghostty/themes/` (the generator looks there first, and
@@ -45,6 +50,29 @@ The two scleral profiles differ only in the light half, which is the half that
 scatters: No Clown Fiesta Light is the most desaturated of the 463 Ghostty
 ships, Kanso Pearl the warmer of the two. They share Kanagawa Dragon for dark,
 so `kanagawa-dragon`'s six files serve both.
+
+### The Kanso Paper family
+
+Five designed light themes for reading code like a book: Kanso Pearl's page,
+softer ink (text Lc ~80, Soft ~74, against Kanso Pearl's ~94) and muted
+colours, all with Kanagawa Dragon for dark. Same layout as the cornea themes:
+a Ghostty theme in `ghostty/themes/`, all 26 colours pinned in
+`theme-overrides/<slug>.conf`, six files from `sh/gen-theme.py`.
+
+| Profile | Its six colours |
+| --- | --- |
+| `kanso-paper` | Kanso Pearl's own hues at even contrast (red and violet end up close) |
+| `kanso-paper-soft` | the same, softer, closer to e-ink |
+| `kanso-paper-distinct` | Kanso's chroma, hues spread evenly round the wheel |
+| `kanso-paper-distinct-plus` | the same with a little more colour |
+| `kanso-paper-clear` | hues and lightness both varied, so even the closest pair is easy to tell apart |
+
+Neovim wears the **real Kanso Pearl colourscheme** for these, not
+catppuccin.nvim: `KANSO_PAPER` in `lua/config/theme.lua` maps the slug's palette
+onto kanso.nvim's own `colors.theme.pearl` slots (keywords violet, functions
+blue, strings green, types cyan, numbers red, constants amber) and sets them
+outright before each switch, because kanso.nvim merges every `setup()` and the
+overrides would otherwise leak into `kanso-scleral`, which stays stock.
 
 ### One background, three programs
 
