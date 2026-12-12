@@ -101,7 +101,8 @@ It's a picker. To search it, press `/` (or `i`) to jump to its search box, type,
 
 | Key | Does |
 |---|---|
-| `Ctrl-n` | Show / hide tree |
+| `Ctrl-n` | **Code ↔ tree:** jump to the tree (opens it if closed); from the tree or its search box, back to the code |
+| in tree: `q` | Hide the tree |
 | `<leader>e` | Reveal current file in tree |
 | in tree: `Enter` or `l` / `h` | Open file or folder / close folder |
 | in tree: `Backspace` / `.` | Go up a directory / make this folder the root |

@@ -29,7 +29,28 @@ return {
 				files = { hidden = true },
 				grep = { hidden = true },
 				-- Show dotfiles and gitignored files in the tree too (H / I toggle them).
-				explorer = { hidden = true, ignored = true },
+				-- Ctrl-n from the tree or its search box: back to the code
+				-- (the global Ctrl-n below goes the other way).
+				explorer = {
+					hidden = true,
+					ignored = true,
+					actions = {
+						code = function(picker)
+							local win = picker.main
+							if not (win and vim.api.nvim_win_is_valid(win)) then
+								win = picker._main and picker._main:get()
+							end
+							if win and vim.api.nvim_win_is_valid(win) then
+								vim.cmd("stopinsert")
+								vim.api.nvim_set_current_win(win)
+							end
+						end,
+					},
+					win = {
+						input = { keys = { ["<c-n>"] = { "code", mode = { "i", "n" } } } },
+						list = { keys = { ["<c-n>"] = "code" } },
+					},
+				},
 			},
 		},
 		dashboard = {
@@ -170,14 +191,17 @@ return {
 		{
 			"<C-n>",
 			function()
+				-- Code -> tree (opening it if closed). In the tree, Ctrl-n is the
+				-- explorer's own "code" action above, which jumps back. Hide the
+				-- tree with q while in it.
 				local explorer = Snacks.picker.get({ source = "explorer" })[1]
 				if explorer then
-					explorer:close()
+					explorer:focus("list")
 				else
 					Snacks.explorer()
 				end
 			end,
-			desc = "Toggle file tree",
+			desc = "File tree <-> code",
 		},
 		{
 			"<leader>e",
