@@ -122,8 +122,7 @@ detect_appearance() {
 # The cornea-* variants share Cornea Dark and differ in the light half: cornea-clear
 # meets the same rules with lighter, more colourful accents (cornea-clear-medium
 # adds Medium-weight keywords); cornea-lens and cornea-lens-vivid relax them for
-# lenses-in days (CORNEA.md, "Lenses-in variants"); cornea-soft keeps the rules
-# with soft, muted accents.
+# lenses-in days (CORNEA.md, "Lenses-in variants").
 #
 # Removed 2026-12: scleral, kanso-scleral and the Kanso Paper family (they fell
 # short of CORNEA.md's contrast floors). theme_profile falls back to catppuccin
@@ -137,7 +136,6 @@ THEME_PROFILES=(
   "cornea-clear-medium|Cornea Clear Medium Light|Cornea Dark|cornea-clear-light|cornea-dark"
   "cornea-lens|Cornea Lens Light|Cornea Dark|cornea-lens-light|cornea-dark"
   "cornea-lens-vivid|Cornea Lens Vivid Light|Cornea Dark|cornea-lens-vivid-light|cornea-dark"
-  "cornea-soft|Cornea Soft Light|Cornea Dark|cornea-soft-light|cornea-dark"
 )
 THEME_PROFILE_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/dev-setup/profile"
 
@@ -145,7 +143,7 @@ THEME_PROFILE_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/dev-setup/profile"
 theme_profile() {
   local v=""
   [[ -r "$THEME_PROFILE_CACHE" ]] && read -r v < "$THEME_PROFILE_CACHE" 2>/dev/null
-  case "$v" in cornea|cornea-clear|cornea-clear-medium|cornea-lens|cornea-lens-vivid|cornea-soft|catppuccin) echo "$v" ;; *) echo catppuccin ;; esac
+  case "$v" in cornea|cornea-clear|cornea-clear-medium|cornea-lens|cornea-lens-vivid|catppuccin) echo "$v" ;; *) echo catppuccin ;; esac
 }
 
 # field N (1-5) of a profile's row
@@ -224,7 +222,6 @@ LINKS=(
   "zsh/syntax-cornea-clear-light.zsh|$HOME/.config/zsh/syntax-cornea-clear-light.zsh"
   "zsh/syntax-cornea-lens-light.zsh|$HOME/.config/zsh/syntax-cornea-lens-light.zsh"
   "zsh/syntax-cornea-lens-vivid-light.zsh|$HOME/.config/zsh/syntax-cornea-lens-vivid-light.zsh"
-  "zsh/syntax-cornea-soft-light.zsh|$HOME/.config/zsh/syntax-cornea-soft-light.zsh"
   "zsh/zsh.d/brew.zsh|$HOME/.zsh.d/brew.zsh"
   "zsh/zsh.d/history.zsh|$HOME/.zsh.d/history.zsh"
   "zsh/zsh.d/path.zsh|$HOME/.zsh.d/path.zsh"
@@ -253,7 +250,6 @@ LINKS=(
   "k9s/skins/cornea-clear-light.yaml|$K9S_CONFIG_DIR/skins/cornea-clear-light.yaml"
   "k9s/skins/cornea-lens-light.yaml|$K9S_CONFIG_DIR/skins/cornea-lens-light.yaml"
   "k9s/skins/cornea-lens-vivid-light.yaml|$K9S_CONFIG_DIR/skins/cornea-lens-vivid-light.yaml"
-  "k9s/skins/cornea-soft-light.yaml|$K9S_CONFIG_DIR/skins/cornea-soft-light.yaml"
   "opencode/tui.json|$HOME/.config/opencode/tui.json"
   "sesh/sesh.toml|$HOME/.config/sesh/sesh.toml"
 )

@@ -2,7 +2,7 @@
 # Switch light/dark mode and the theme profile (THEME_PROFILES in lib.sh).
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
-# usage: theme.sh [light|dark] [--catppuccin|--cornea|--cornea-clear|--cornea-clear-medium|--cornea-lens|--cornea-lens-vivid|--cornea-soft] [--dry-run]
+# usage: theme.sh [light|dark] [--catppuccin|--cornea|--cornea-clear|--cornea-clear-medium|--cornea-lens|--cornea-lens-vivid] [--dry-run]
 #        theme.sh              prints the current mode, profile and slug, then exits
 #
 # With no --profile flag the active one is kept, so `theme.sh light` only moves
@@ -25,7 +25,6 @@ for arg in "$@"; do
     --cornea-clear-medium)  profile=cornea-clear-medium ;;
     --cornea-lens)   profile=cornea-lens ;;
     --cornea-lens-vivid)  profile=cornea-lens-vivid ;;
-    --cornea-soft)    profile=cornea-soft ;;
     --catppuccin)     profile=catppuccin ;;
     *) flags+=("$arg") ;;
   esac

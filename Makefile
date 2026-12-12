@@ -10,7 +10,7 @@ SHELL := /bin/bash
 
 S := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))/sh
 
-.PHONY: help install force-install dry-run backup update plugins upgrade push status brew-diff version history rollback release personal remove-iterm2 theme light dark catppuccin light-catppuccin dark-catppuccin cornea light-cornea dark-cornea cornea-clear light-cornea-clear dark-cornea-clear cornea-clear-medium light-cornea-clear-medium dark-cornea-clear-medium cornea-lens light-cornea-lens dark-cornea-lens cornea-lens-vivid light-cornea-lens-vivid dark-cornea-lens-vivid cornea-soft light-cornea-soft dark-cornea-soft
+.PHONY: help install force-install dry-run backup update plugins upgrade push status brew-diff version history rollback release personal remove-iterm2 theme light dark catppuccin light-catppuccin dark-catppuccin cornea light-cornea dark-cornea cornea-clear light-cornea-clear dark-cornea-clear cornea-clear-medium light-cornea-clear-medium dark-cornea-clear-medium cornea-lens light-cornea-lens dark-cornea-lens cornea-lens-vivid light-cornea-lens-vivid dark-cornea-lens-vivid
 
 help: ## Show this help
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[35m%-20s\033[0m %s\n", $$1, $$2}'
@@ -72,9 +72,6 @@ cornea-lens: ## Cornea Lens Light / Dark: more colour, for lenses-in days, keepi
 cornea-lens-vivid: ## Cornea Lens Vivid Light / Dark: most colour, for lenses-in days, keeping the current mode
 	@$(S)/theme.sh --cornea-lens-vivid
 
-cornea-soft: ## Cornea Soft Light / Dark: Cornea's rules, soft muted colours, keeping the current mode
-	@$(S)/theme.sh --cornea-soft
-
 # Both at once.
 light-catppuccin: ## Light mode, Catppuccin Latte
 	@$(S)/theme.sh light --catppuccin
@@ -111,12 +108,6 @@ light-cornea-lens-vivid: ## Light mode, Cornea Lens Vivid Light
 
 dark-cornea-lens-vivid: ## Dark mode, Cornea Dark (shared by every cornea profile)
 	@$(S)/theme.sh dark --cornea-lens-vivid
-
-light-cornea-soft: ## Light mode, Cornea Soft Light (soft, muted colours)
-	@$(S)/theme.sh light --cornea-soft
-
-dark-cornea-soft: ## Dark mode, Cornea Dark (shared by every cornea profile)
-	@$(S)/theme.sh dark --cornea-soft
 
 theme: ## Show the current mode, profile and theme
 	@$(S)/theme.sh

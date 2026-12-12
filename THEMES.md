@@ -12,7 +12,7 @@ Three words carry everything:
 | --- | --- | --- |
 | **mode** | `light` or `dark`. The OS appearance is the source of truth. | `~/.cache/dev-setup/flavour` |
 | **profile** | A light/dark *pair* of themes, e.g. `catppuccin` = Latte + Mocha. | `~/.cache/dev-setup/profile` |
-| **slug** | The one theme a mode+profile resolves to: `latte`, `mocha`, `cornea-light`, `cornea-dark`, `cornea-clear-light`, `cornea-soft-light`, `cornea-lens-light`, `cornea-lens-vivid-light`. | every per-theme filename |
+| **slug** | The one theme a mode+profile resolves to: `latte`, `mocha`, `cornea-light`, `cornea-dark`, `cornea-clear-light`, `cornea-lens-light`, `cornea-lens-vivid-light`. | every per-theme filename |
 
 The profiles:
 
@@ -22,7 +22,6 @@ The profiles:
 | `cornea` | Cornea Light (`cornea-light`) | Cornea Dark (`cornea-dark`) |
 | `cornea-clear` | Cornea Clear Light (`cornea-clear-light`) | Cornea Dark (`cornea-dark`) |
 | `cornea-clear-medium` | Cornea Clear Medium Light (`cornea-clear-light`) | Cornea Dark (`cornea-dark`) |
-| `cornea-soft` | Cornea Soft Light (`cornea-soft-light`) | Cornea Dark (`cornea-dark`) |
 | `cornea-lens` | Cornea Lens Light (`cornea-lens-light`) | Cornea Dark (`cornea-dark`) |
 | `cornea-lens-vivid` | Cornea Lens Vivid Light (`cornea-lens-vivid-light`) | Cornea Dark (`cornea-dark`) |
 
