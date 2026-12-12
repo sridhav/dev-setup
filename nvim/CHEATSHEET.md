@@ -295,7 +295,7 @@ The bar at the top has no tabs, and a blank row under it. Left: the window you'r
 | `Ctrl-s %` / `"` | Split side by side / top and bottom |
 | `Ctrl-s arrows` | Split, new pane in the arrow's direction, same directory |
 | `Ctrl-h/j/k/l` | Move between panes (and Neovim splits), no prefix |
-| (active pane) | The other panes fade (their text goes faint grey; Neovim fades itself). The active one has a heavy border in its project's colour where it meets other panes, and its title chip, on its bottom edge, is filled with that colour; other titles are grey |
+| (active pane) | The other panes fade (their text goes faint grey; Neovim fades itself). The active one's title chip, on its bottom edge, is filled with its project's colour; other titles are grey. Borders are thin and plain grey |
 | `Ctrl-s z` | Zoom pane full screen (again to restore) |
 | `Ctrl-s x` / `&` | Close pane / window (asks first) |
 | `Ctrl-s d` | Detach (session keeps running; `tmux attach` to return) |
