@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Switch the setup between Catppuccin Latte (light) and Mocha (dark).
+# Switch light/dark mode and the theme profile (THEME_PROFILES in lib.sh).
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
-# usage: theme.sh [light|dark] [--catppuccin|--scleral|--kanso-scleral|--cornea|--cornea-clear|--cornea-clear-medium|--cornea-lens|--cornea-lens-vivid|--kanso-paper|--kanso-paper-soft|--kanso-paper-distinct|--kanso-paper-distinct-plus|--kanso-paper-clear] [--dry-run]
+# usage: theme.sh [light|dark] [--catppuccin|--cornea|--cornea-clear|--cornea-clear-medium|--cornea-lens|--cornea-lens-vivid] [--dry-run]
 #        theme.sh              prints the current mode, profile and slug, then exits
 #
 # With no --profile flag the active one is kept, so `theme.sh light` only moves
@@ -20,18 +20,11 @@ flags=()
 for arg in "$@"; do
   case "$arg" in
     light|dark)       mode="$arg" ;;
-    --scleral)        profile=scleral ;;
-    --kanso-scleral)  profile=kanso-scleral ;;
     --cornea)         profile=cornea ;;
     --cornea-clear)  profile=cornea-clear ;;
     --cornea-clear-medium)  profile=cornea-clear-medium ;;
     --cornea-lens)   profile=cornea-lens ;;
     --cornea-lens-vivid)  profile=cornea-lens-vivid ;;
-    --kanso-paper) profile=kanso-paper ;;
-    --kanso-paper-soft) profile=kanso-paper-soft ;;
-    --kanso-paper-distinct) profile=kanso-paper-distinct ;;
-    --kanso-paper-distinct-plus) profile=kanso-paper-distinct-plus ;;
-    --kanso-paper-clear) profile=kanso-paper-clear ;;
     --catppuccin)     profile=catppuccin ;;
     *) flags+=("$arg") ;;
   esac
@@ -43,7 +36,7 @@ want_profile="$profile"
 [[ -n "$profile" ]] || profile="$(theme_profile)"
 
 # A profile with no mode means "switch the profile, keep the mode" -- which is
-# what `make scleral` / `make kanso-scleral` / `make catppuccin` are for. Asking
+# what `make cornea` / `make catppuccin` are for. Asking
 # the OS rather than the cache keeps the two in step if something else moved it.
 if [[ -z "$mode" && -n "$want_profile" ]]; then
   mode="$(detect_appearance)"

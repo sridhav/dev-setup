@@ -113,35 +113,24 @@ detect_appearance() {
 
 # ---- profiles -------------------------------------------------------------
 # A profile is a light/dark pair of themes. "catppuccin" is the original and
-# stays hand-made. The two scleral profiles are picked for lowest visible light
-# scatter (crisp letters with a glow over them); each one's halves come from
-# different families on purpose, chosen for how little they scatter rather than
-# for matching each other. They differ only in the light half, which is the one
-# that scatters -- "scleral" keeps No Clown Fiesta Light, "kanso-scleral" is the
-# warmer Kanso Pearl -- and share Kanagawa Dragon for dark.
+# stays hand-made.
 #
-# "cornea" is the one designed rather than picked: Cornea Light/Dark live in
-# ghostty/themes and are built to the keratoconus targets in CORNEA.md (APCA
-# contrast floors and caps, six low-chroma hues). Light is the default to use.
+# "cornea" is designed for keratoconus: Cornea Light/Dark live in
+# ghostty/themes and are built to the targets in CORNEA.md (APCA contrast
+# floors and caps, six low-chroma hues). Light is the default to use.
 #
 # The cornea-* variants share Cornea Dark and differ in the light half: cornea-clear
 # meets the same rules with lighter, more colourful accents (cornea-clear-medium
 # adds Medium-weight keywords); cornea-lens and cornea-lens-vivid relax them for
 # lenses-in days (CORNEA.md, "Lenses-in variants").
 #
-# The kanso-paper* profiles are designed too (THEMES.md, "The Kanso Paper family"):
-# Kanso Pearl's page, softer book-like ink, muted colours; Kanagawa Dragon for dark.
+# Removed 2026-12: scleral, kanso-scleral and the Kanso Paper family (they fell
+# short of CORNEA.md's contrast floors). theme_profile falls back to catppuccin
+# for a machine whose cache still names one.
 #
 #  name|ghostty light|ghostty dark|light slug|dark slug
 THEME_PROFILES=(
   "catppuccin|Catppuccin Latte|Catppuccin Mocha|latte|mocha"
-  "scleral|No Clown Fiesta Light|Kanagawa Dragon|ncf-light|kanagawa-dragon"
-  "kanso-scleral|Kanso Pearl|Kanagawa Dragon|kanso-pearl|kanagawa-dragon"
-  "kanso-paper|Kanso Paper|Kanagawa Dragon|kanso-paper|kanagawa-dragon"
-  "kanso-paper-soft|Kanso Paper Soft|Kanagawa Dragon|kanso-paper-soft|kanagawa-dragon"
-  "kanso-paper-distinct|Kanso Paper Distinct|Kanagawa Dragon|kanso-paper-distinct|kanagawa-dragon"
-  "kanso-paper-distinct-plus|Kanso Paper Distinct Plus|Kanagawa Dragon|kanso-paper-distinct-plus|kanagawa-dragon"
-  "kanso-paper-clear|Kanso Paper Clear|Kanagawa Dragon|kanso-paper-clear|kanagawa-dragon"
   "cornea|Cornea Light|Cornea Dark|cornea-light|cornea-dark"
   "cornea-clear|Cornea Clear Light|Cornea Dark|cornea-clear-light|cornea-dark"
   "cornea-clear-medium|Cornea Clear Medium Light|Cornea Dark|cornea-clear-light|cornea-dark"
@@ -154,7 +143,7 @@ THEME_PROFILE_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/dev-setup/profile"
 theme_profile() {
   local v=""
   [[ -r "$THEME_PROFILE_CACHE" ]] && read -r v < "$THEME_PROFILE_CACHE" 2>/dev/null
-  case "$v" in scleral|kanso-scleral|cornea|cornea-clear|cornea-clear-medium|cornea-lens|cornea-lens-vivid|kanso-paper|kanso-paper-soft|kanso-paper-distinct|kanso-paper-distinct-plus|kanso-paper-clear|catppuccin) echo "$v" ;; *) echo catppuccin ;; esac
+  case "$v" in cornea|cornea-clear|cornea-clear-medium|cornea-lens|cornea-lens-vivid|catppuccin) echo "$v" ;; *) echo catppuccin ;; esac
 }
 
 # field N (1-5) of a profile's row
@@ -170,7 +159,7 @@ profile_field() { # profile n
   return 1
 }
 
-# The theme slug for a profile + mode, e.g. kanso-scleral+light -> kanso-pearl.
+# The theme slug for a profile + mode, e.g. cornea-clear+light -> cornea-clear-light.
 # Everything per-theme is named after it: zsh/p10k-palette-<slug>.zsh,
 # tmux/theme-<slug>.conf, k9s/skins/<slug>.yaml, lazygit/theme-<slug>.yml.
 slug_for() { # profile mode
@@ -228,19 +217,11 @@ LINKS=(
   "zsh/theme.zsh|$HOME/.config/zsh/theme.zsh"
   "zsh/catppuccin-syntax-highlighting-mocha.zsh|$HOME/.config/zsh/catppuccin-syntax-highlighting-mocha.zsh"
   "zsh/catppuccin-syntax-highlighting-latte.zsh|$HOME/.config/zsh/catppuccin-syntax-highlighting-latte.zsh"
-  "zsh/syntax-ncf-light.zsh|$HOME/.config/zsh/syntax-ncf-light.zsh"
-  "zsh/syntax-kanso-pearl.zsh|$HOME/.config/zsh/syntax-kanso-pearl.zsh"
-  "zsh/syntax-kanagawa-dragon.zsh|$HOME/.config/zsh/syntax-kanagawa-dragon.zsh"
   "zsh/syntax-cornea-light.zsh|$HOME/.config/zsh/syntax-cornea-light.zsh"
   "zsh/syntax-cornea-dark.zsh|$HOME/.config/zsh/syntax-cornea-dark.zsh"
   "zsh/syntax-cornea-clear-light.zsh|$HOME/.config/zsh/syntax-cornea-clear-light.zsh"
   "zsh/syntax-cornea-lens-light.zsh|$HOME/.config/zsh/syntax-cornea-lens-light.zsh"
   "zsh/syntax-cornea-lens-vivid-light.zsh|$HOME/.config/zsh/syntax-cornea-lens-vivid-light.zsh"
-  "zsh/syntax-kanso-paper.zsh|$HOME/.config/zsh/syntax-kanso-paper.zsh"
-  "zsh/syntax-kanso-paper-soft.zsh|$HOME/.config/zsh/syntax-kanso-paper-soft.zsh"
-  "zsh/syntax-kanso-paper-distinct.zsh|$HOME/.config/zsh/syntax-kanso-paper-distinct.zsh"
-  "zsh/syntax-kanso-paper-distinct-plus.zsh|$HOME/.config/zsh/syntax-kanso-paper-distinct-plus.zsh"
-  "zsh/syntax-kanso-paper-clear.zsh|$HOME/.config/zsh/syntax-kanso-paper-clear.zsh"
   "zsh/zsh.d/brew.zsh|$HOME/.zsh.d/brew.zsh"
   "zsh/zsh.d/history.zsh|$HOME/.zsh.d/history.zsh"
   "zsh/zsh.d/path.zsh|$HOME/.zsh.d/path.zsh"
@@ -264,19 +245,11 @@ LINKS=(
   # zsh/zsh.d/k9s.zsh points K9S_SKIN at this file instead.
   "k9s/skins/catppuccin-mocha.yaml|$K9S_CONFIG_DIR/skins/catppuccin-mocha.yaml"
   "k9s/skins/catppuccin-latte.yaml|$K9S_CONFIG_DIR/skins/catppuccin-latte.yaml"
-  "k9s/skins/ncf-light.yaml|$K9S_CONFIG_DIR/skins/ncf-light.yaml"
-  "k9s/skins/kanso-pearl.yaml|$K9S_CONFIG_DIR/skins/kanso-pearl.yaml"
-  "k9s/skins/kanagawa-dragon.yaml|$K9S_CONFIG_DIR/skins/kanagawa-dragon.yaml"
   "k9s/skins/cornea-light.yaml|$K9S_CONFIG_DIR/skins/cornea-light.yaml"
   "k9s/skins/cornea-dark.yaml|$K9S_CONFIG_DIR/skins/cornea-dark.yaml"
   "k9s/skins/cornea-clear-light.yaml|$K9S_CONFIG_DIR/skins/cornea-clear-light.yaml"
   "k9s/skins/cornea-lens-light.yaml|$K9S_CONFIG_DIR/skins/cornea-lens-light.yaml"
   "k9s/skins/cornea-lens-vivid-light.yaml|$K9S_CONFIG_DIR/skins/cornea-lens-vivid-light.yaml"
-  "k9s/skins/kanso-paper.yaml|$K9S_CONFIG_DIR/skins/kanso-paper.yaml"
-  "k9s/skins/kanso-paper-soft.yaml|$K9S_CONFIG_DIR/skins/kanso-paper-soft.yaml"
-  "k9s/skins/kanso-paper-distinct.yaml|$K9S_CONFIG_DIR/skins/kanso-paper-distinct.yaml"
-  "k9s/skins/kanso-paper-distinct-plus.yaml|$K9S_CONFIG_DIR/skins/kanso-paper-distinct-plus.yaml"
-  "k9s/skins/kanso-paper-clear.yaml|$K9S_CONFIG_DIR/skins/kanso-paper-clear.yaml"
   "opencode/tui.json|$HOME/.config/opencode/tui.json"
   "sesh/sesh.toml|$HOME/.config/sesh/sesh.toml"
 )
@@ -286,7 +259,7 @@ LINKS=(
 # secrets, hence the 700 permissions on backups.
 BACKUP_PATHS=(
   "$HOME/.zshrc" "$HOME/.zprofile" "$HOME/.zshenv" "$HOME/.zsh.d"
-  "$HOME/.p10k.zsh" "$HOME/.p10k-rainbow-catppuccin-mocha.zsh" "$HOME/.config/zsh"
+  "$HOME/.p10k.zsh" "$HOME/.config/zsh"
   "$HOME/.oh-my-zsh/custom"
   "$HOME/.config/ghostty" "$HOME/.config/nvim"
   "$HOME/.tmux.conf"

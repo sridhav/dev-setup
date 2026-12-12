@@ -4,16 +4,10 @@
 -- and a *profile* picks which pair of themes light/dark mean:
 --
 --   catppuccin     light -> latte                 dark -> mocha
---   scleral        light -> no clown fiesta light dark -> kanagawa dragon
---   kanso-scleral  light -> kanso pearl           dark -> kanagawa dragon
 --   cornea         light -> cornea light          dark -> cornea dark
 --   cornea-clear / -clear-medium / -lens / -lens-vivid: their own light, cornea dark
---   kanso-paper / -soft / -distinct / -distinct-plus / -clear: their own light, kanagawa dragon
 --
--- The two scleral profiles are chosen for the lowest visible light scatter;
--- their halves come from different families because each is picked on its own
--- merits. They differ only in the light half, which is the one that scatters.
--- Both are read from the cache `make light` / `make dark` write, so Neovim
+-- Mode and profile are read from the cache `make light` / `make dark` write, so Neovim
 -- never has to shell out.
 local M = {}
 
@@ -38,19 +32,12 @@ function M.mode()
 end
 
 -- The profiles this Neovim knows, and what each resolves to. SCHEMES is the
--- `:colorscheme` name, which is *not* the slug -- `kanagawa-dragon` is the slug
--- but `kanagawa` is the colourscheme. SLUGS is the slug every per-theme file is
+-- `:colorscheme` name, which is *not* the slug -- `cornea-light` is the slug
+-- but it wears `catppuccin`. SLUGS is the slug every per-theme file is
 -- named after; it has to match THEME_PROFILES in sh/lib.sh and
 -- DEV_SETUP_PROFILE_SLUGS in zsh/theme.zsh (THEMES.md).
 local SCHEMES = {
   catppuccin      = { light = "catppuccin",       dark = "catppuccin" },
-  scleral         = { light = "no-clown-fiesta",  dark = "kanagawa-dragon" },
-  ["kanso-scleral"] = { light = "kanso-pearl",    dark = "kanagawa-dragon" },
-  ["kanso-paper"] = { light = "kanso-pearl", dark = "kanagawa-dragon" },
-  ["kanso-paper-soft"] = { light = "kanso-pearl", dark = "kanagawa-dragon" },
-  ["kanso-paper-distinct"] = { light = "kanso-pearl", dark = "kanagawa-dragon" },
-  ["kanso-paper-distinct-plus"] = { light = "kanso-pearl", dark = "kanagawa-dragon" },
-  ["kanso-paper-clear"] = { light = "kanso-pearl", dark = "kanagawa-dragon" },
   cornea          = { light = "catppuccin",       dark = "catppuccin" },
   ["cornea-clear"] = { light = "catppuccin", dark = "catppuccin" },
   ["cornea-clear-medium"] = { light = "catppuccin", dark = "catppuccin" },
@@ -63,8 +50,7 @@ local SCHEMES = {
 -- the generated palette poured into it through color_overrides: Catppuccin's
 -- highlight coverage, none of Catppuccin's colours. M.apply then adjusts what
 -- Catppuccin's own choices get wrong for these targets (see tune_designed).
--- true: both modes. "light" / "dark": only that mode (the other half is a
--- picked theme with a Neovim scheme of its own).
+-- true: both modes. "light" / "dark": only that mode.
 local ON_CATPPUCCIN = {
   cornea = true,
   ["cornea-clear"] = true,
@@ -80,64 +66,6 @@ local ON_CATPPUCCIN = {
 local function designed(profile, mode)
   local v = ON_CATPPUCCIN[profile]
   return v == true or v == mode
-end
-
--- The Kanso Paper family (THEMES.md): the real Kanso Pearl colourscheme, so
--- Kanso decides what is highlighted and how, with its colours swapped for the
--- profile's palette (nvim/lua/themes/<slug>.lua) through kanso.nvim's own
--- colors.theme.pearl overrides. Six hue families, mapped the way Kanso uses
--- its own: keywords violet, functions blue, strings green, types cyan,
--- numbers red, constants amber.
-local KANSO_PAPER = {
-  ["kanso-paper"] = true,
-  ["kanso-paper-soft"] = true,
-  ["kanso-paper-distinct"] = true,
-  ["kanso-paper-distinct-plus"] = true,
-  ["kanso-paper-clear"] = true,
-}
-
-local function blend(a, b, t)
-  local function ch(h, i) return tonumber(h:sub(i, i + 1), 16) end
-  local out = "#"
-  for i = 2, 6, 2 do
-    out = out .. string.format("%02x", math.floor(ch(a, i) * t + ch(b, i) * (1 - t) + 0.5))
-  end
-  return out
-end
-
-local function kanso_paper(c)
-  return {
-    ui = {
-      fg = c.text, fg_dim = c.subtext0, fg_reverse = c.surface1,
-      bg_dim = c.mantle, bg_m3 = c.base, bg_m2 = c.base, bg_m1 = c.base, bg = c.base,
-      bg_p1 = c.surface0, bg_p2 = c.surface0,
-      nontext = c.overlay0, whitespace = c.surface2, special = c.overlay2,
-      indent_line = c.surface1, active_indent_line = c.surface2,
-      bg_visual = c.surface1, bg_search = c.surface2,
-      cursor_line_nr_foreground = c.overlay0, cursor_line_nr_active_foreground = c.text,
-      cursor_bg = c.text, cursor_fg = c.base,
-      pmenu = { fg = c.subtext1, bg = c.base, bg_sel = c.surface1, bg_thumb = c.surface1, bg_sbar = c.base },
-      float = { fg = c.subtext1, bg = c.base, fg_border = c.surface2, bg_border = c.base },
-    },
-    syn = {
-      string = c.green, number = c.red, constant = c.peach, identifier = c.mauve,
-      parameter = c.subtext1, fun = c.blue, statement = c.mauve, keyword = c.mauve,
-      operator = c.subtext0, preproc = c.subtext0, type = c.teal, regex = c.yellow,
-      deprecated = c.overlay1, comment = c.overlay2, punct = c.subtext0,
-      special1 = c.yellow, special2 = c.mauve, special3 = c.mauve,
-    },
-    vcs = { added = c.green, removed = c.red, changed = c.yellow, untracked = c.overlay0 },
-    diff = {
-      add = blend(c.green, c.base, 0.18), delete = blend(c.red, c.base, 0.18),
-      change = blend(c.blue, c.base, 0.14), text = blend(c.yellow, c.base, 0.24),
-    },
-    diag = { error = c.red, ok = c.green, warning = c.yellow, info = c.blue, hint = c.teal },
-    term = {
-      c.subtext1, c.red, c.green, c.yellow, c.blue, c.mauve, c.teal, c.text,
-      c.overlay2, c.red, c.green, c.yellow, c.blue, c.mauve, c.teal, c.subtext1,
-      c.peach, c.red,
-    },
-  }
 end
 
 local WEIGHTED = { ["cornea-clear-medium"] = true }
@@ -177,13 +105,6 @@ end
 
 local SLUGS = {
   catppuccin      = { light = "latte",       dark = "mocha" },
-  scleral         = { light = "ncf-light",   dark = "kanagawa-dragon" },
-  ["kanso-scleral"] = { light = "kanso-pearl", dark = "kanagawa-dragon" },
-  ["kanso-paper"] = { light = "kanso-paper", dark = "kanagawa-dragon" },
-  ["kanso-paper-soft"] = { light = "kanso-paper-soft", dark = "kanagawa-dragon" },
-  ["kanso-paper-distinct"] = { light = "kanso-paper-distinct", dark = "kanagawa-dragon" },
-  ["kanso-paper-distinct-plus"] = { light = "kanso-paper-distinct-plus", dark = "kanagawa-dragon" },
-  ["kanso-paper-clear"] = { light = "kanso-paper-clear", dark = "kanagawa-dragon" },
   cornea          = { light = "cornea-light", dark = "cornea-dark" },
   ["cornea-clear"] = { light = "cornea-clear-light", dark = "cornea-dark" },
   ["cornea-clear-medium"] = { light = "cornea-clear-light", dark = "cornea-dark" },
@@ -210,8 +131,8 @@ end
 -- nvim/lua/themes/<slug>.lua by sh/gen-theme.py, with the same keys.
 --
 -- Not keyed off vim.o.background: a colourscheme is free to leave that wrong,
--- and the scleral profile's light half does (no-clown-fiesta's light variant
--- applies light colours with 'background' still on "dark"). Anything reading
+-- and some do (a light theme once used here painted light with 'background'
+-- still on "dark"). Anything reading
 -- the flag then picks its dark defaults over a light page -- lualine's "auto"
 -- theme above all. The cache is the source of truth here, as everywhere else.
 function M.palette()
@@ -330,15 +251,6 @@ function M.apply()
     end
     ctp.setup(opts)
   end
-  -- kanso.nvim merges every setup() into its config, so set the Pearl overrides
-  -- outright each time: the Kanso Paper palette for those profiles, nothing for
-  -- plain Kanso Pearl (kanso-scleral), which must stay as shipped.
-  if scheme == "kanso-pearl" then
-    local ok_k, kanso = pcall(require, "kanso")
-    if ok_k then
-      kanso.config.colors.theme.pearl = (KANSO_PAPER[profile] and mode == "light") and kanso_paper(M.palette()) or {}
-    end
-  end
   -- A missing colorscheme must not break startup: fall back to catppuccin,
   -- which is always installed.
   local ok = pcall(vim.cmd.colorscheme, scheme)
@@ -346,10 +258,9 @@ function M.apply()
   -- Set before the colorscheme and deliberately not re-asserted after: setting
   -- 'background' once a colorscheme is loaded makes Neovim reset every
   -- highlight group to its built-in default, throwing the theme away. So a
-  -- theme that ignores the flag (no-clown-fiesta's light variant, the scleral
-  -- profile's light half, leaves it on "dark" while painting light) cannot be
-  -- corrected -- which is why nothing here is allowed to trust it. Kanso Pearl
-  -- reads it properly; no-clown-fiesta does not, and the next theme might not.
+  -- theme that ignores the flag (leaving it on "dark" while painting light)
+  -- cannot be
+  -- corrected -- which is why nothing here is allowed to trust it.
   --
   -- The two bars are drawn on the mantle (M.lualine_theme, M.bufferline), but
   -- the cells neither plugin paints -- the stretch between lualine's middle

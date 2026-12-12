@@ -12,7 +12,7 @@ judgement is recorded.
 One file per **slug**, named `<slug>.conf`:
 
 ```
-# theme-overrides/kanso-pearl.conf
+# theme-overrides/cornea-light.conf
 MANTLE  = #e2e0dd   # the bar band, a touch under the terminal ground
 SURFACE0 = #d1d1cf  # inline comments are fine
 ```
@@ -28,7 +28,7 @@ SURFACE0 = #d1d1cf  # inline comments are fine
 Then re-run the generator and commit the six files it rewrites:
 
 ```bash
-sh/gen-theme.py "Kanso Pearl" kanso-pearl
+sh/gen-theme.py "Cornea Light" cornea-light
 ```
 
 The six generated files stay generated — which is the point. Re-running the

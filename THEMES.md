@@ -12,25 +12,18 @@ Three words carry everything:
 | --- | --- | --- |
 | **mode** | `light` or `dark`. The OS appearance is the source of truth. | `~/.cache/dev-setup/flavour` |
 | **profile** | A light/dark *pair* of themes, e.g. `catppuccin` = Latte + Mocha. | `~/.cache/dev-setup/profile` |
-| **slug** | The one theme a mode+profile resolves to: `latte`, `mocha`, `ncf-light`, `kanso-pearl`, `kanagawa-dragon`, `cornea-light`, `cornea-dark`, `cornea-clear-light`, `cornea-lens-light`, `cornea-lens-vivid-light`, `kanso-paper`, `kanso-paper-soft`, `kanso-paper-distinct`, `kanso-paper-distinct-plus`, `kanso-paper-clear`. | every per-theme filename |
+| **slug** | The one theme a mode+profile resolves to: `latte`, `mocha`, `cornea-light`, `cornea-dark`, `cornea-clear-light`, `cornea-lens-light`, `cornea-lens-vivid-light`. | every per-theme filename |
 
-The three profiles:
+The profiles:
 
 | Profile | Light | Dark |
 | --- | --- | --- |
 | `catppuccin` | Catppuccin Latte (`latte`) | Catppuccin Mocha (`mocha`) |
-| `scleral` | No Clown Fiesta Light (`ncf-light`) | Kanagawa Dragon (`kanagawa-dragon`) |
-| `kanso-scleral` | Kanso Pearl (`kanso-pearl`) | Kanagawa Dragon (`kanagawa-dragon`) |
 | `cornea` | Cornea Light (`cornea-light`) | Cornea Dark (`cornea-dark`) |
 | `cornea-clear` | Cornea Clear Light (`cornea-clear-light`) | Cornea Dark (`cornea-dark`) |
 | `cornea-clear-medium` | Cornea Clear Medium Light (`cornea-clear-light`) | Cornea Dark (`cornea-dark`) |
 | `cornea-lens` | Cornea Lens Light (`cornea-lens-light`) | Cornea Dark (`cornea-dark`) |
 | `cornea-lens-vivid` | Cornea Lens Vivid Light (`cornea-lens-vivid-light`) | Cornea Dark (`cornea-dark`) |
-| `kanso-paper` | Kanso Paper (`kanso-paper`) | Kanagawa Dragon (`kanagawa-dragon`) |
-| `kanso-paper-soft` | Kanso Paper Soft (`kanso-paper-soft`) | Kanagawa Dragon (`kanagawa-dragon`) |
-| `kanso-paper-distinct` | Kanso Paper Distinct (`kanso-paper-distinct`) | Kanagawa Dragon (`kanagawa-dragon`) |
-| `kanso-paper-distinct-plus` | Kanso Paper Distinct Plus (`kanso-paper-distinct-plus`) | Kanagawa Dragon (`kanagawa-dragon`) |
-| `kanso-paper-clear` | Kanso Paper Clear (`kanso-paper-clear`) | Kanagawa Dragon (`kanagawa-dragon`) |
 
 `cornea` is the one profile **designed** rather than picked. Its two Ghostty
 themes live in `ghostty/themes/` (the generator looks there first, and
@@ -46,33 +39,9 @@ the same way (a Ghostty theme in `ghostty/themes/`, all 26 colours pinned in
 reuses `cornea-clear-light`'s six files and differs only in its Ghostty theme
 (`font-style-bold = Medium`) and in Neovim (`WEIGHTED` in `lua/config/theme.lua`).
 
-The two scleral profiles differ only in the light half, which is the half that
-scatters: No Clown Fiesta Light is the most desaturated of the 463 Ghostty
-ships, Kanso Pearl the warmer of the two. They share Kanagawa Dragon for dark,
-so `kanagawa-dragon`'s six files serve both.
-
-### The Kanso Paper family
-
-Five designed light themes for reading code like a book: Kanso Pearl's page,
-softer ink (text Lc ~80, Soft ~74, against Kanso Pearl's ~94) and muted
-colours, all with Kanagawa Dragon for dark. Same layout as the cornea themes:
-a Ghostty theme in `ghostty/themes/`, all 26 colours pinned in
-`theme-overrides/<slug>.conf`, six files from `sh/gen-theme.py`.
-
-| Profile | Its six colours |
-| --- | --- |
-| `kanso-paper` | Kanso Pearl's own hues at even contrast (red and violet end up close) |
-| `kanso-paper-soft` | the same, softer, closer to e-ink |
-| `kanso-paper-distinct` | Kanso's chroma, hues spread evenly round the wheel |
-| `kanso-paper-distinct-plus` | the same with a little more colour |
-| `kanso-paper-clear` | hues and lightness both varied, so even the closest pair is easy to tell apart |
-
-Neovim wears the **real Kanso Pearl colourscheme** for these, not
-catppuccin.nvim: `KANSO_PAPER` in `lua/config/theme.lua` maps the slug's palette
-onto kanso.nvim's own `colors.theme.pearl` slots (keywords violet, functions
-blue, strings green, types cyan, numbers red, constants amber) and sets them
-outright before each switch, because kanso.nvim merges every `setup()` and the
-overrides would otherwise leak into `kanso-scleral`, which stays stock.
+Removed in 2026-12: `scleral`, `kanso-scleral` and the Kanso Paper family
+(picked or softened themes that fell short of CORNEA.md's contrast floors).
+Their files are in git history if one is ever wanted back.
 
 ### One background, three programs
 
@@ -121,20 +90,17 @@ make light                 # light, keeping the current profile
 make dark                  # dark, keeping the current profile
 
 make catppuccin            # switch profile, keeping the current mode
-make scleral
-make kanso-scleral
+make cornea-clear
 
 make light-catppuccin      # both at once
 make dark-catppuccin
-make light-scleral
-make dark-scleral
-make light-kanso-scleral
-make dark-kanso-scleral
+make light-cornea-clear
+make dark-cornea-clear
 
-make light profile=scleral # same as `make light-scleral`
+make light profile=cornea-clear # same as `make light-cornea-clear`
 ```
 
-`make light --scleral` is **not** valid — make claims the flag itself, which is
+`make light --cornea-clear` is **not** valid — make claims the flag itself, which is
 what the `profile=<name>` variable and the paired targets are for.
 
 What picks the change up, and when:
@@ -150,6 +116,9 @@ What picks the change up, and when:
 | the zsh prompt | only on `exec zsh` — the palette is fixed when the shell starts |
 
 ## Swap a profile's themes for different ones
+
+(The worked example below names `kanso-scleral`, a profile since removed; the
+steps are the same for any profile.)
 
 The most likely job: `kanso-scleral` stays the profile, but Kanso Pearl and
 Kanagawa Dragon are replaced by a different pair (or just one of them). Nothing
@@ -234,7 +203,7 @@ Pick a slug per theme: lowercase, hyphenated, short (`kanso-pearl`).
 **2. `sh/lib.sh` — the profile itself.**
 - A row in `THEME_PROFILES`: `"<name>|<ghostty light>|<ghostty dark>|<light slug>|<dark slug>"`.
 - `theme_profile()` validates against a literal list: add the name to its
-  `case "$v" in scleral|kanso-scleral|catppuccin)` line, or the profile silently
+  `case "$v" in cornea|cornea-clear|...|catppuccin)` line, or the profile silently
   falls back to Catppuccin.
 - `LINKS`: one `zsh/syntax-<slug>.zsh|$HOME/.config/zsh/syntax-<slug>.zsh` and one
   `k9s/skins/<slug>.yaml|$K9S_CONFIG_DIR/skins/<slug>.yaml` **per slug** (two of
@@ -458,8 +427,8 @@ The prompt, in a throwaway `HOME` — never the real one — once per profile+mo
 It must print `ok`, with no errors and no "plugin not found":
 
 ```bash
-pf=scleral md=light                      # every profile x mode: catppuccin,
-                                         # scleral, kanso-scleral x light, dark
+pf=cornea-clear md=light                 # every profile x mode: catppuccin and
+                                         # each cornea profile x light, dark
 T=$(mktemp -d); mkdir -p "$T/.config/zsh" "$T/.zsh.d" "$T/.cache/dev-setup"
 echo $md > "$T/.cache/dev-setup/flavour"; echo $pf > "$T/.cache/dev-setup/profile"
 ln -s "$PWD/zsh/zshrc" "$T/.zshrc"; ln -s "$PWD/zsh/p10k.zsh" "$T/.p10k.zsh"

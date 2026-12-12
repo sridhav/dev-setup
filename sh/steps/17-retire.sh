@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Remove what this setup used to install (RETIRED in lib.sh), once its replacement works.
+# Remove what this setup used to install (RETIRED in lib.sh), once its replacement works; move off removed theme profiles.
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib.sh"
 parse_flags "$@"
 load_brew || true
@@ -28,3 +28,15 @@ for entry in "${RETIRED[@]}"; do
   esac
   ok "removed $target"
 done
+
+# A theme profile THEME_PROFILES no longer has (scleral, kanso-scleral and the
+# Kanso Paper family went in 2026-12) leaves Ghostty's theme.conf naming a theme
+# that is gone. Move such a machine to cornea-clear, keeping its mode.
+pf=""
+[[ -r "$THEME_PROFILE_CACHE" ]] && read -r pf < "$THEME_PROFILE_CACHE" || true
+if [[ -n "$pf" ]] && ! profile_field "$pf" 1 >/dev/null; then
+  info "theme profile $pf was removed; switching to cornea-clear"
+  run "$SCRIPTS/theme.sh" --cornea-clear
+else
+  skip "theme profile ${pf:-catppuccin}"
+fi

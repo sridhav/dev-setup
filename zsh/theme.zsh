@@ -22,13 +22,6 @@ export DEV_SETUP_DIR="${${${(%):-%x}:A:h}:h}"
 # around afterwards because the tool wrappers need it long after startup.
 typeset -gA DEV_SETUP_PROFILE_SLUGS=(
   catppuccin    "latte mocha"
-  scleral       "ncf-light kanagawa-dragon"
-  kanso-scleral "kanso-pearl kanagawa-dragon"
-  kanso-paper "kanso-paper kanagawa-dragon"
-  kanso-paper-soft "kanso-paper-soft kanagawa-dragon"
-  kanso-paper-distinct "kanso-paper-distinct kanagawa-dragon"
-  kanso-paper-distinct-plus "kanso-paper-distinct-plus kanagawa-dragon"
-  kanso-paper-clear "kanso-paper-clear kanagawa-dragon"
   cornea        "cornea-light cornea-dark"
   cornea-clear "cornea-clear-light cornea-dark"
   cornea-clear-medium "cornea-clear-light cornea-dark"
@@ -85,7 +78,7 @@ dev_setup_skin_for() {  # slug -> $REPLY
   export DEV_SETUP_THEME="$mode"
   [[ "$mode" == light ]] && export DEV_SETUP_FLAVOUR=latte || export DEV_SETUP_FLAVOUR=mocha
 
-  # Which theme profile: catppuccin (the default), scleral or kanso-scleral.
+  # Which theme profile: catppuccin (the default) or one of the cornea family.
   # Validated against the table, so an unknown name cannot reach the slug.
   local pf="" pcache="${XDG_CACHE_HOME:-$HOME/.cache}/dev-setup/profile"
   [[ -r "$pcache" ]] && read -r pf < "$pcache"
@@ -103,7 +96,7 @@ dev_setup_skin_for() {  # slug -> $REPLY
   #
   # "rainbow" gives every segment its own coloured background with light text
   # on top, which needs saturated accents to read -- Catppuccin has them. The
-  # scleral profiles deliberately do not: their palettes are muted by design,
+  # cornea profiles deliberately do not: their palettes are muted by design,
   # and as rainbow backgrounds those mid-tones come out murky with
   # barely-legible text. "classic" puts the accents on as *text* over one
   # surface instead, which is exactly what a quiet palette wants.

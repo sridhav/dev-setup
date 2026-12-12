@@ -1,6 +1,6 @@
 -- Catppuccin: Latte in light mode, Mocha in dark -- the default profile.
 -- Which colorscheme actually gets applied is decided in lua/config/theme.lua,
--- because the scleral profile swaps in a different pair.
+-- because the cornea profiles pour their own palette into it.
 --
 -- `background` makes the flavour follow vim.o.background, so switching themes
 -- is just setting that. The OS appearance is the source of truth for the whole
