@@ -129,7 +129,7 @@ share Cornea Dark.
 | Profile | Light theme | Accents | Rules |
 | --- | --- | --- | --- |
 | `cornea` | Cornea Light | Lc 80, chroma ≤ 0.12 | the full rules above |
-| `cornea-clear` | Cornea Clear Light | Lc ~77, chroma 0.118 | the full rules above: as light and colourful as they allow (the selection's Lc 60 floor is what stops it at 77) |
+| `cornea-clear` | Cornea Clear Light | Lc 77 (amber, cyan, violet) and 85–88 (green, red, blue), chroma ≤ 0.12 | the full rules above, with the six spread in lightness as well as hue so the closest pair is easier to tell apart (OKLab distance 0.13, against 0.08 with all six at Lc 77) |
 | `cornea-clear-medium` | Cornea Clear Medium Light | as `cornea-clear` | the full rules, plus keywords and functions bold, which Ghostty draws in Medium (`font-style-bold` in the theme) |
 | `cornea-lens` | Cornea Lens Light | Lc ~68, chroma ~0.15 | lenses-in tier: page ≥ 65, bubbles and selection ≥ 50, chroma ≤ 0.15 |
 | `cornea-lens-vivid` | Cornea Lens Vivid Light | Lc ~62, chroma ~0.17 | lenses-in tier: page ≥ 60, bubbles and selection ≥ 45, chroma ≤ 0.17 |

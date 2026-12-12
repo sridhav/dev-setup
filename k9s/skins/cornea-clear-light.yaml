@@ -7,51 +7,51 @@ k9s:
   body:
     fgColor: '#242320'
     bgColor: '#efede8'
-    logoColor: '#663d83'
+    logoColor: '#59438d'
   prompt:
     fgColor: '#242320'
     bgColor: '#e7e5e0'
-    suggestColor: '#1a4f8e'
+    suggestColor: '#072d6d'
   help:
     fgColor: '#242320'
     bgColor: '#efede8'
-    sectionColor: '#135b1d'
-    keyColor: '#1a4f8e'
-    numKeyColor: '#87322c'
+    sectionColor: '#1f4400'
+    keyColor: '#072d6d'
+    numKeyColor: '#650f25'
   frame:
     title:
-      fgColor: '#03585b'
+      fgColor: '#175761'
       bgColor: '#efede8'
-      highlightColor: '#663d83'
-      counterColor: '#6f4601'
-      filterColor: '#135b1d'
+      highlightColor: '#59438d'
+      counterColor: '#7d4001'
+      filterColor: '#1f4400'
     border:
-      fgColor: '#663d83'
-      focusColor: '#1a4f8e'
+      fgColor: '#59438d'
+      focusColor: '#072d6d'
     menu:
       fgColor: '#242320'
-      keyColor: '#663d83'
-      numKeyColor: '#663d83'
+      keyColor: '#59438d'
+      numKeyColor: '#59438d'
     crumbs:
       fgColor: '#e0ded9'
       bgColor: '#d1d0cb'
-      activeColor: '#6f4601'
+      activeColor: '#7d4001'
     status:
-      newColor: '#03585b'
-      modifyColor: '#1a4f8e'
-      addColor: '#135b1d'
-      errorColor: '#87322c'
-      highlightColor: '#6f4601'
-      killColor: '#87322c'
+      newColor: '#175761'
+      modifyColor: '#072d6d'
+      addColor: '#1f4400'
+      errorColor: '#650f25'
+      highlightColor: '#7d4001'
+      killColor: '#650f25'
       completedColor: '#73726e'
   info:
-    fgColor: '#6f4601'
+    fgColor: '#7d4001'
     sectionColor: '#242320'
   views:
     charts:
       bgColor: '#efede8'
-      defaultDialColors: ['#1a4f8e','#87322c']
-      defaultChartColors: ['#1a4f8e','#87322c']
+      defaultDialColors: ['#072d6d','#650f25']
+      defaultChartColors: ['#072d6d','#650f25']
     table:
       fgColor: '#242320'
       bgColor: '#efede8'
@@ -60,14 +60,14 @@ k9s:
       header:
         fgColor: '#242320'
         bgColor: '#efede8'
-        sorterColor: '#03585b'
+        sorterColor: '#175761'
     xray:
       fgColor: '#242320'
       bgColor: '#efede8'
       cursorColor: '#d1d0cb'
-      graphicColor: '#1a4f8e'
+      graphicColor: '#072d6d'
     yaml:
-      keyColor: '#1a4f8e'
+      keyColor: '#072d6d'
       colonColor: '#73726e'
       valueColor: '#242320'
     logs:
