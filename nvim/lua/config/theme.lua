@@ -88,6 +88,27 @@ local function tune_designed(c, weighted)
   vim.api.nvim_set_hl(0, "LineNr", { fg = c.overlay0 })
   vim.api.nvim_set_hl(0, "LineNrAbove", { fg = c.overlay0 })
   vim.api.nvim_set_hl(0, "LineNrBelow", { fg = c.overlay0 })
+  --   * Spread the code across all six hues. Catppuccin draws functions,
+  --     properties and fields one blue (lavender folds into blue here) and
+  --     strings and shell parameters one green, which left everything else
+  --     under 2% of the screen: "just blues and greens". Measured on this
+  --     repo's own Lua and shell, these are the common captures; each family
+  --     now carries a share:
+  --       blue    functions and calls     cyan   fields, properties, operators
+  --       green   strings                 violet keywords
+  --       amber   types, parameters       red    constants, numbers, builtins
+  local spread = {
+    [c.teal] = { "@variable.member", "@property", "@field", "@operator" },
+    [c.peach] = { "@type", "@type.builtin", "@type.definition", "@constructor",
+      "@variable.parameter", "@parameter" },
+    [c.red] = { "@constant", "@constant.builtin", "@number", "@number.float",
+      "@boolean", "@function.builtin", "@variable.builtin" },
+  }
+  for colour, names in pairs(spread) do
+    for _, name in ipairs(names) do
+      vim.api.nvim_set_hl(0, name, { fg = colour })
+    end
+  end
   if weighted then
     local groups = { "Keyword", "Statement", "Conditional", "Repeat", "Exception", "Include", "Function" }
     for name in pairs(vim.api.nvim_get_hl(0, {})) do
