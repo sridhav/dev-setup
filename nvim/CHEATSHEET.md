@@ -244,6 +244,7 @@ Go (delve), Python (debugpy) and JS/TS (js-debug-adapter). The panels open when 
 | `<leader>tw` / `<leader>ts` | Toggle line wrap / spell check |
 | `<leader>ti` | Toggle indent guides |
 | `<leader>tp` | Toggle motion hints (precognition: where `w` `b` `e` `$` `{` `}` would jump) |
+| `<leader>tv` | Fading of inactive windows on / off (vimade) |
 | `<leader>nn` | Notification history |
 | `<leader>nl` / `<leader>nh` | Last message / all messages |
 | `<leader>nd` | Dismiss all pop-ups |
@@ -294,7 +295,7 @@ The bar at the top has no tabs, and a blank row under it. Left: the window you'r
 | `Ctrl-s %` / `"` | Split side by side / top and bottom |
 | `Ctrl-s arrows` | Split, new pane in the arrow's direction, same directory |
 | `Ctrl-h/j/k/l` | Move between panes (and Neovim splits), no prefix |
-| (active pane) | Its title, on its bottom edge, is a rounded chip with its icon (nvim, claude, terminal) filled with the project's colour; other panes' titles are grey chips. Panes are split by a blank gap, no lines |
+| (active pane) | The other panes fade (their text goes faint grey; Neovim fades itself). The active one has a heavy border in its project's colour where it meets other panes, and its title chip, on its bottom edge, is filled with that colour; other titles are grey |
 | `Ctrl-s z` | Zoom pane full screen (again to restore) |
 | `Ctrl-s x` / `&` | Close pane / window (asks first) |
 | `Ctrl-s d` | Detach (session keeps running; `tmux attach` to return) |
