@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the cornea profile's palettes against the targets in CORNEA.md.
 
-    sh/check-cornea.py            # both halves; exits 1 if any target is missed
+    sh/check-cornea.py            # every cornea palette; exits 1 if any target is missed
 
 Reads the generated nvim/lua/themes/cornea-{light,dark}.lua (the 26 names every
 tool is coloured from) and measures each against its page with APCA, the
@@ -29,6 +29,18 @@ TARGETS = {
         "chroma": 0.10,
     },
 }
+# Lenses-in variants (CORNEA.md, "Lenses-in variants"): scleral lenses remove
+# most of the aberrations, so these trade contrast for colour. Same page, text,
+# comments and greys as Cornea Light; only the accents relax.
+TARGETS["lens"] = dict(TARGETS["light"], accent=(65, None), accent_surface=(50, None), chroma=0.15)
+TARGETS["lens-vivid"] = dict(TARGETS["light"], accent=(60, None), accent_surface=(45, None), chroma=0.17)
+
+# Every palette checked: (slug, targets).
+PALETTES = [
+    ("cornea-light", "light"), ("cornea-dark", "dark"),
+    ("cornea-clear-light", "light"),
+    ("cornea-lens-light", "lens"), ("cornea-lens-vivid-light", "lens-vivid"),
+]
 MAX_HUES = 6
 
 def rgb(h):
@@ -66,8 +78,8 @@ def load(slug):
     path = os.path.join(ROOT, "nvim", "lua", "themes", slug + ".lua")
     return {k.upper(): v for k, v in re.findall(r'(\w+) = "(#[0-9a-fA-F]{6})"', open(path).read())}
 
-def check(mode):
-    slug, t = "cornea-" + mode, TARGETS[mode]
+def check(slug, tier):
+    t = TARGETS[tier]
     p, fails = load(slug), []
     base = p["BASE"]
     def within(label, v, lo, hi):
@@ -83,11 +95,11 @@ def check(mode):
         within("%s chroma" % k, chroma(p[k]), None, t["chroma"])
     hues = len({p[k].lower() for k in ACCENTS})
     if hues > MAX_HUES: fails.append("%d distinct accents, want at most %d" % (hues, MAX_HUES))
-    print("%-13s text Lc %+.0f  comments Lc %+.0f  accents %d  %s" % (
+    print("%-24s text Lc %+.0f  comments Lc %+.0f  accents %d  %s" % (
         slug, apca(p["TEXT"], base), apca(p["OVERLAY2"], base), hues,
         "ok" if not fails else "FAIL"))
     for f in fails: print("  - " + f)
     return not fails
 
 if __name__ == "__main__":
-    sys.exit(0 if all([check("light"), check("dark")]) else 1)
+    sys.exit(0 if all([check(slug, tier) for slug, tier in PALETTES]) else 1)

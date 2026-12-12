@@ -12,7 +12,7 @@ Three words carry everything:
 | --- | --- | --- |
 | **mode** | `light` or `dark`. The OS appearance is the source of truth. | `~/.cache/dev-setup/flavour` |
 | **profile** | A light/dark *pair* of themes, e.g. `catppuccin` = Latte + Mocha. | `~/.cache/dev-setup/profile` |
-| **slug** | The one theme a mode+profile resolves to: `latte`, `mocha`, `ncf-light`, `kanso-pearl`, `kanagawa-dragon`, `cornea-light`, `cornea-dark`. | every per-theme filename |
+| **slug** | The one theme a mode+profile resolves to: `latte`, `mocha`, `ncf-light`, `kanso-pearl`, `kanagawa-dragon`, `cornea-light`, `cornea-dark`, `cornea-clear-light`, `cornea-lens-light`, `cornea-lens-vivid-light`. | every per-theme filename |
 
 The three profiles:
 
@@ -22,6 +22,10 @@ The three profiles:
 | `scleral` | No Clown Fiesta Light (`ncf-light`) | Kanagawa Dragon (`kanagawa-dragon`) |
 | `kanso-scleral` | Kanso Pearl (`kanso-pearl`) | Kanagawa Dragon (`kanagawa-dragon`) |
 | `cornea` | Cornea Light (`cornea-light`) | Cornea Dark (`cornea-dark`) |
+| `cornea-clear` | Cornea Clear Light (`cornea-clear-light`) | Cornea Dark (`cornea-dark`) |
+| `cornea-clear-medium` | Cornea Clear Medium Light (`cornea-clear-light`) | Cornea Dark (`cornea-dark`) |
+| `cornea-lens` | Cornea Lens Light (`cornea-lens-light`) | Cornea Dark (`cornea-dark`) |
+| `cornea-lens-vivid` | Cornea Lens Vivid Light (`cornea-lens-vivid-light`) | Cornea Dark (`cornea-dark`) |
 
 `cornea` is the one profile **designed** rather than picked. Its two Ghostty
 themes live in `ghostty/themes/` (the generator looks there first, and
@@ -29,6 +33,13 @@ themes live in `ghostty/themes/` (the generator looks there first, and
 `theme-overrides/cornea-*.conf`, and Neovim wears catppuccin.nvim with that
 palette poured in. The rules it is built to, and the research behind them, are
 in **[CORNEA.md](CORNEA.md)**; `sh/check-cornea.py` must pass after any change.
+
+The `cornea-*` profiles are variants of it (CORNEA.md, "The variants"): same
+page, text and greys, different accents, all sharing Cornea Dark. They are built
+the same way (a Ghostty theme in `ghostty/themes/`, all 26 colours pinned in
+`theme-overrides/<slug>.conf`, catppuccin.nvim in Neovim). `cornea-clear-medium`
+reuses `cornea-clear-light`'s six files and differs only in its Ghostty theme
+(`font-style-bold = Medium`) and in Neovim (`WEIGHTED` in `lua/config/theme.lua`).
 
 The two scleral profiles differ only in the light half, which is the half that
 scatters: No Clown Fiesta Light is the most desaturated of the 463 Ghostty

@@ -1,0 +1,37 @@
+# Cornea Clear Medium Light: Cornea Clear Light plus bold drawn in the font's
+# Medium weight, so the keywords and functions Neovim marks bold stand out by
+# weight without a heavy stroke (CORNEA.md: weight up to Medium).
+#
+# The colours are Cornea Clear Light's: Cornea Light's page, text and greys, with lighter and more
+# colourful accents that still meet every rule in CORNEA.md (Lc >= 75 on the
+# page and >= 60 on bubbles and selection, chroma <= 0.12).
+# The full 26-colour palette is theme-overrides/cornea-clear-light.conf; this file is its
+# 16 ANSI slots, which is what Ghostty and sh/gen-theme.py read. The bright
+# colours repeat the normal ones on purpose: six hues, no more.
+palette = 0=#373633
+palette = 1=#87322c
+palette = 2=#135b1d
+palette = 3=#6f4601
+palette = 4=#1a4f8e
+palette = 5=#663d83
+palette = 6=#03585b
+palette = 7=#c5c3be
+palette = 8=#555450
+palette = 9=#87322c
+palette = 10=#135b1d
+palette = 11=#6f4601
+palette = 12=#1a4f8e
+palette = 13=#663d83
+palette = 14=#03585b
+palette = 15=#dbd9d4
+background = #efede8
+foreground = #242320
+cursor-color = #242320
+cursor-text = #efede8
+selection-background = #d1d0cb
+selection-foreground = #242320
+# A floor for colours this theme does not choose: a program that asks for a
+# 256-colour grey near the page gets lifted to 3:1 instead of vanishing.
+minimum-contrast = 3
+# Bold text in Medium, not Bold: very heavy strokes cost reading speed (Bernard 2013).
+font-style-bold = Medium

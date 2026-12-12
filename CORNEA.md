@@ -13,6 +13,8 @@ Items marked **ask your specialist** belong with the corneal or lens specialist.
 ```bash
 make light-cornea    # the default: lenses in or out, any time the room is lit
 make dark-cornea     # lenses in, room lit, and only if light mode feels too bright
+make light-cornea-clear  # the same rules, accents easier to tell apart (see "The variants")
+make light-cornea-lens   # lenses in only: more colour
 ```
 
 | Situation | Mode | Also |
@@ -115,6 +117,34 @@ Lens fogging during the day is debris building up in the tear reservoir. It is
 predicted by rapid tear exchange, not by reservoir depth (Fogt 2026). **Ask your
 fitter** about fenestrated lenses or a different filling solution if it happens
 often.
+
+## The variants
+
+Cornea Light sets every accent at Lc 80, the strict end of its rule. That keeps
+each colour a solid text colour, but it also pulls all six hues close to black,
+where they are hard to tell apart. The variants keep Cornea Light's page, body
+text, comments and greys exactly, and change only the six accents. All of them
+share Cornea Dark.
+
+| Profile | Light theme | Accents | Rules |
+| --- | --- | --- | --- |
+| `cornea` | Cornea Light | Lc 80, chroma ≤ 0.12 | the full rules above |
+| `cornea-clear` | Cornea Clear Light | Lc ~77, chroma 0.118 | the full rules above: as light and colourful as they allow (the selection's Lc 60 floor is what stops it at 77) |
+| `cornea-clear-medium` | Cornea Clear Medium Light | as `cornea-clear` | the full rules, plus keywords and functions bold, which Ghostty draws in Medium (`font-style-bold` in the theme) |
+| `cornea-lens` | Cornea Lens Light | Lc ~68, chroma ~0.15 | lenses-in tier: page ≥ 65, bubbles and selection ≥ 50, chroma ≤ 0.15 |
+| `cornea-lens-vivid` | Cornea Lens Vivid Light | Lc ~62, chroma ~0.17 | lenses-in tier: page ≥ 60, bubbles and selection ≥ 45, chroma ≤ 0.17 |
+
+### Lenses-in variants
+
+The two `cornea-lens` profiles are past the rules above on purpose, and only for
+days the lenses are in. Scleral lenses remove most of the aberrations (Pakbin
+2026), and the strict accent rules are written for the eye without them. With
+the lenses in, an accent at Lc 60–68 is still readable text (APCA's floor for
+body text is Lc 60 at normal size and weight), and more chroma makes the six
+hues easier to tell apart. Lenses out, switch back to `cornea` or
+`cornea-clear`. Each accent is solved in OKLCH: fixed hue and chroma, lightness
+chosen to hit its contrast target on the page. `sh/check-cornea.py` checks every
+variant against its own tier.
 
 ## Where it lives
 

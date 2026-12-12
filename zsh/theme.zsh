@@ -25,6 +25,10 @@ typeset -gA DEV_SETUP_PROFILE_SLUGS=(
   scleral       "ncf-light kanagawa-dragon"
   kanso-scleral "kanso-pearl kanagawa-dragon"
   cornea        "cornea-light cornea-dark"
+  cornea-clear "cornea-clear-light cornea-dark"
+  cornea-clear-medium "cornea-clear-light cornea-dark"
+  cornea-lens "cornea-lens-light cornea-dark"
+  cornea-lens-vivid "cornea-lens-vivid-light cornea-dark"
 )
 
 # These three answer in $REPLY rather than on stdout, zsh's convention for a

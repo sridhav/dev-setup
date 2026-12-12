@@ -1,0 +1,31 @@
+# Cornea Lens Vivid Light: for lenses-in days only, the most colourful of the
+# Cornea family (CORNEA.md, "Lenses-in variants"). Accents at Lc ~62, chroma
+# ~0.17: the least contrast that still reads as text.
+# The full 26-colour palette is theme-overrides/cornea-lens-vivid-light.conf; this file is its
+# 16 ANSI slots, which is what Ghostty and sh/gen-theme.py read. The bright
+# colours repeat the normal ones on purpose: six hues, no more.
+palette = 0=#373633
+palette = 1=#c5433c
+palette = 2=#048322
+palette = 3=#9d6604
+palette = 4=#1970d1
+palette = 5=#9555c0
+palette = 6=#0a7e83
+palette = 7=#c5c3be
+palette = 8=#555450
+palette = 9=#c5433c
+palette = 10=#048322
+palette = 11=#9d6604
+palette = 12=#1970d1
+palette = 13=#9555c0
+palette = 14=#0a7e83
+palette = 15=#dbd9d4
+background = #efede8
+foreground = #242320
+cursor-color = #242320
+cursor-text = #efede8
+selection-background = #d1d0cb
+selection-foreground = #242320
+# A floor for colours this theme does not choose: a program that asks for a
+# 256-colour grey near the page gets lifted to 3:1 instead of vanishing.
+minimum-contrast = 3
