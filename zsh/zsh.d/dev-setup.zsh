@@ -21,6 +21,24 @@ typeset -g _DEV_SETUP_CACHE=$HOME/.cache/dev-setup
   } &>/dev/null &!
 }
 
+# Stop orphaned Neovim servers. Neovim is a window process plus an
+# `nvim --embed` server; when the window side dies without a clean exit (a tmux
+# pane or terminal closed under it) the server can live on, re-parented to
+# init, with nothing able to reach it again. They grew to ~1 GB each over a
+# couple of days and ignored SIGTERM, hence the KILL after a grace period. An
+# `--embed` server whose parent is pid 1 is always unreachable, so nothing
+# reachable is lost. Silent and in the background, on every new shell.
+() {
+  {
+    local -a pids
+    pids=(${(f)"$(ps -A -o pid=,ppid=,args= | awk '$2 == 1 && $3 ~ /(^|\/)nvim$/ && $4 == "--embed" {print $1}')"})
+    (( $#pids )) || return
+    kill $pids
+    sleep 5
+    kill -9 $pids
+  } &>/dev/null &!
+}
+
 typeset -gi _dev_setup_prompts=0
 _dev_setup_notice() {
   (( ++_dev_setup_prompts < 2 )) && return
