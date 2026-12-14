@@ -25,17 +25,42 @@ if [ "$1" = branch ]; then
   exit 0
 fi
 
-# Ctrl-s m: lock the mouse everywhere, or unlock it. tmux's `mouse` is global,
-# so that covers every session; but tmux still hands mouse events to a program
-# that asked for them, so each Neovim is told too, through the server address
-# it left in its pane's @nvim_server (nvim/lua/config/autocmds.lua). A Neovim
-# started later reads @mouse_locked itself.
+# Ctrl-s m: lock the mouse everywhere, or unlock it. tmux's `mouse` stays on
+# throughout: switched off, Ghostty takes the clicks back and a double or
+# triple click selects text. Locking instead removes every tmux mouse binding,
+# in all key tables and so in every session, which leaves tmux swallowing each
+# click. They are saved first and put back on unlock. Neovim asks tmux for the
+# mouse itself, so each one is told too, through the server address it left in
+# its pane's @nvim_server (nvim/lua/config/autocmds.lua); a Neovim started
+# later reads @mouse_locked itself.
+MOUSE_KEYS=${XDG_CACHE_HOME:-$HOME/.cache}/dev-setup/mouse-keys.conf
+mouse_bindings() { # "table key" for every mouse binding
+  tmux list-keys | awk '{for (i = 1; i < NF; i++) if ($i == "-T") { print $(i+1), $(i+2); break }}' \
+    | grep -E ' [A-Za-z0-9]*(Mouse|Wheel|Click)'
+}
+unbind_mouse() {
+  mouse_bindings | while read -r table key; do tmux unbind -T "$table" "$key"; done
+}
 if [ "$1" = mouse ]; then
+  if [ "$2" = relock ]; then # tmux.conf, on a reload while locked
+    # Locked by an older version that saved nothing: save now, or unlocking
+    # would leave tmux with no mouse bindings at all.
+    if [ ! -s "$MOUSE_KEYS" ]; then
+      mkdir -p "${MOUSE_KEYS%/*}"
+      tmux list-keys | grep -E -- '-T [^ ]+ +[A-Za-z0-9]*(Mouse|Wheel|Click)' >"$MOUSE_KEYS"
+    fi
+    unbind_mouse
+    exit 0
+  fi
   if [ "$(tmux show -gqv @mouse_locked)" = 1 ]; then
-    tmux set -gu @mouse_locked \; set -g mouse on \; display "mouse on"
+    [ -s "$MOUSE_KEYS" ] && tmux source-file "$MOUSE_KEYS"
+    tmux set -gu @mouse_locked \; display "mouse on"
     cmd='set mouse&'
   else
-    tmux set -g @mouse_locked 1 \; set -g mouse off \; display "mouse locked"
+    mkdir -p "${MOUSE_KEYS%/*}"
+    tmux list-keys | grep -E -- '-T [^ ]+ +[A-Za-z0-9]*(Mouse|Wheel|Click)' >"$MOUSE_KEYS"
+    unbind_mouse
+    tmux set -g @mouse_locked 1 \; display "mouse locked"
     cmd='set mouse='
   fi
   tmux refresh-client -S 2>/dev/null
