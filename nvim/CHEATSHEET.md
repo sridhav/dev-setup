@@ -299,6 +299,7 @@ The bar at the top has no tabs. Left: the window you're in and its active pane, 
 | `Ctrl-s z` | Zoom pane full screen (again to restore) |
 | `Ctrl-s x` / `&` | Close pane / window (asks first) |
 | `Ctrl-s d` | Detach (session keeps running; `tmux attach` to return) |
+| `Ctrl-s m` | **Mouse lock:** turn the mouse off in every tmux session and every Neovim; again turns it back on. The bar shows `MOUSE OFF` while locked |
 | `Ctrl-s r` | Reload tmux config |
 | `Ctrl-s ?` | List every tmux key |
 

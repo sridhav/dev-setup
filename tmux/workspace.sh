@@ -11,6 +11,7 @@
 #   workspace.sh prune         hook: drop hidden panes whose window has closed
 #   workspace.sh branch <dir>  the bar: the folder's git branch
 #   workspace.sh branches      Ctrl-s w / s: record each window's git branch for the tree
+#   workspace.sh mouse         Ctrl-s m: lock / unlock the mouse in every session and nvim
 #
 # "Pop" remembers whether the column was hidden, so going back to the editor
 # hides it again: the side panes come up when wanted and get out of the way.
@@ -21,6 +22,27 @@
 if [ "$1" = branch ]; then
   br=$(git -C "$2" symbolic-ref --short -q HEAD 2>/dev/null || git -C "$2" rev-parse --short HEAD 2>/dev/null)
   [ -n "$br" ] && printf '  %s' "$br"
+  exit 0
+fi
+
+# Ctrl-s m: lock the mouse everywhere, or unlock it. tmux's `mouse` is global,
+# so that covers every session; but tmux still hands mouse events to a program
+# that asked for them, so each Neovim is told too, through the server address
+# it left in its pane's @nvim_server (nvim/lua/config/autocmds.lua). A Neovim
+# started later reads @mouse_locked itself.
+if [ "$1" = mouse ]; then
+  if [ "$(tmux show -gqv @mouse_locked)" = 1 ]; then
+    tmux set -gu @mouse_locked \; set -g mouse on \; display "mouse on"
+    cmd='set mouse&'
+  else
+    tmux set -g @mouse_locked 1 \; set -g mouse off \; display "mouse locked"
+    cmd='set mouse='
+  fi
+  tmux refresh-client -S 2>/dev/null
+  command -v nvim >/dev/null 2>&1 || exit 0
+  tmux list-panes -a -F '#{@nvim_server}' | sort -u | while read -r s; do
+    [ -S "$s" ] && nvim --server "$s" --remote-expr "execute('$cmd')" >/dev/null 2>&1
+  done
   exit 0
 fi
 

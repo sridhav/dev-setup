@@ -108,3 +108,33 @@ vim.api.nvim_create_autocmd("VimResized", {
 		vim.cmd("tabnext " .. current_tab)
 	end,
 })
+
+-- Ctrl-s m locks the mouse in every tmux session (tmux/workspace.sh mouse).
+-- tmux passes mouse events to any program that asks for them, so Neovim has
+-- to drop the mouse as well: leave this Neovim's address in its pane, where
+-- the toggle finds it, and start with the mouse off if it is locked already.
+if vim.env.TMUX and vim.env.TMUX_PANE then
+	vim.system(
+		{
+			"tmux",
+			"set",
+			"-p",
+			"-t",
+			vim.env.TMUX_PANE,
+			"@nvim_server",
+			vim.v.servername,
+			";",
+			"show",
+			"-gqv",
+			"@mouse_locked",
+		},
+		{ text = true },
+		function(r)
+			if vim.trim(r.stdout or "") == "1" then
+				vim.schedule(function()
+					vim.o.mouse = ""
+				end)
+			end
+		end
+	)
+end
