@@ -94,6 +94,9 @@ local function make_opts()
 			-- as wide as its name, not padded out to a fixed width, so more fit.
 			separator_style = { "█", "█" },
 			tab_size = 0,
+			-- A long name is cut to this many characters, ending in "…".
+			max_name_length = 20,
+			truncate_names = true,
 			indicator = { style = "underline" },
 			get_element_icon = element_icon,
 			left_trunc_marker = LEFT_MARKER,
