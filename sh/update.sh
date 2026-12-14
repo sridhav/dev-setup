@@ -49,6 +49,25 @@ else
 fi
 
 "$SCRIPTS/install.sh"
+
+# Every Homebrew formula and cask on this machine, not only the setup's, to
+# their latest versions. Casks that update themselves (auto_updates) are left
+# to do so. A failure warns and carries on: one broken formula shouldn't stop
+# the config from being applied.
+step "Upgrade Homebrew packages"
+if load_brew; then
+  run brew update --quiet
+  outdated="$(HOMEBREW_NO_AUTO_UPDATE=1 brew outdated --quiet)"
+  if [[ -z "$outdated" ]]; then
+    skip "everything is on the latest version"
+  else
+    info "$(printf '%s\n' "$outdated" | wc -l | tr -d ' ') to upgrade: $(printf '%s\n' "$outdated" | paste -sd ' ' -)"
+    run brew upgrade || warn "some packages failed to upgrade"
+  fi
+else
+  warn "Homebrew not found; skipping upgrades"
+fi
+
 "$SCRIPTS/plugins.sh"
 # Clear the "updates available" notice.
 run rm -f "$HOME/.cache/dev-setup/behind"
