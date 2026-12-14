@@ -12,9 +12,59 @@
 #   workspace.sh branch <dir>  the bar: the folder's git branch
 #   workspace.sh branches      Ctrl-s w / s: record each window's git branch for the tree
 #   workspace.sh mouse         Ctrl-s m: lock / unlock the mouse in every session and nvim
+#   workspace.sh reap          hook + new shells: stop orphaned nvim / Claude / helpers
 #
 # "Pop" remembers whether the column was hidden, so going back to the editor
 # hides it again: the side panes come up when wanted and get out of the way.
+
+# Orphans: programs whose terminal went away (a pane, window or session closed
+# under them) but which kept running, re-parented to init, where nothing can
+# ever reach them again. Neovim's `--embed` server is the usual one (they grew
+# to ~1 GB each over days and ignored SIGTERM); Claude, the helper servers it
+# starts (MCP, its plugins) and Neovim's language servers can be left behind
+# the same way. Only those, by name, and only when orphaned: anything run in
+# the background on purpose (ollama, colima, docker, a dev server) is left
+# alone. Run on pane / window / session close (tmux/tmux.conf) and by every
+# new shell (zsh/zsh.d/dev-setup.zsh). Needs no tmux, so it comes before any
+# tmux call.
+if [ "$1" = reap ]; then
+  orphans() {
+    # Orphans go to pid 1, or on a Linux desktop to the user's systemd.
+    ps -U "$(id -u)" -o pid=,ppid=,args= | awk '
+      { pid = $1; ppid = $2; $1 = $2 = ""; a[pid] = substr($0, 3); p[pid] = ppid; o[++n] = pid }
+      END {
+        r[1] = 1
+        for (i = 1; i <= n; i++) if (a[o[i]] ~ /^(\/usr)?\/lib\/systemd\/systemd --user/) r[o[i]] = 1
+        for (i = 1; i <= n; i++) {
+          x = o[i]; if (!(p[x] in r)) continue
+          c = a[x]; split(c, w, " "); b = w[1]; sub(/.*\//, "", b)
+          if (b == "nvim" && c ~ / --embed/) print x
+          else if (b == "claude" && c !~ /daemon|serve|--bg|remote/) print x
+          else if (b ~ /^(gopls|marksman|lua-language-server|rust-analyzer|clangd|terraform-ls|taplo|helm_ls|jdtls|ruff)$/) print x
+          else if (c ~ /language-server|langserver|\/mason\/packages\//) print x
+          else if (b ~ /^(node|npx|npm|bun|deno|uv|uvx|python[0-9.]*)$/ && c ~ /mcp|\/\.claude\//) print x
+        }
+      }'
+  }
+  # One sweep at a time: closing a session fires several hooks at once.
+  lock=${TMPDIR:-/tmp}/dev-setup-reap.$(id -u)
+  find "$lock" -maxdepth 0 -mmin +2 -exec rmdir {} \; 2>/dev/null # a sweep that died
+  mkdir "$lock" 2>/dev/null || exit 0
+  trap 'rmdir "$lock"' EXIT
+  sleep "${2:-2}" # let what the closed terminal hung up finish exiting
+  # Twice: stopping a Claude orphans its own helpers, caught by the second pass.
+  for pass in 1 2; do
+    pids=$(orphans)
+    [ -n "$pids" ] || break
+    kill $pids 2>/dev/null
+    sleep 3
+    # KILL only what is still an orphan by the same rules (not a reused pid).
+    left=$(orphans | grep -Fx "$(printf '%s\n' $pids)")
+    [ -n "$left" ] && kill -9 $left 2>/dev/null
+    sleep 1
+  done
+  exit 0
+fi
 
 # The bar's git branch (tmux/tmux.conf status-right): "  main" for the
 # folder, the commit when detached, nothing outside a repo. First, before any

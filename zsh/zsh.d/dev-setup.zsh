@@ -21,22 +21,13 @@ typeset -g _DEV_SETUP_CACHE=$HOME/.cache/dev-setup
   } &>/dev/null &!
 }
 
-# Stop orphaned Neovim servers. Neovim is a window process plus an
-# `nvim --embed` server; when the window side dies without a clean exit (a tmux
-# pane or terminal closed under it) the server can live on, re-parented to
-# init, with nothing able to reach it again. They grew to ~1 GB each over a
-# couple of days and ignored SIGTERM, hence the KILL after a grace period. An
-# `--embed` server whose parent is pid 1 is always unreachable, so nothing
-# reachable is lost. Silent and in the background, on every new shell.
+# Stop programs a closed terminal left running with nothing attached: Neovim's
+# background server, Claude, their helper servers (tmux/workspace.sh reap,
+# which tmux also runs whenever a pane, window or session closes). Silent and
+# in the background, on every new shell.
 () {
-  {
-    local -a pids
-    pids=(${(f)"$(ps -A -o pid=,ppid=,args= | awk '$2 == 1 && $3 ~ /(^|\/)nvim$/ && $4 == "--embed" {print $1}')"})
-    (( $#pids )) || return
-    kill $pids
-    sleep 5
-    kill -9 $pids
-  } &>/dev/null &!
+  local reap=$_DEV_SETUP_REPO/tmux/workspace.sh
+  [[ -x $reap ]] && { $reap reap 0 } &>/dev/null &!
 }
 
 # Log which Homebrew commands you run, for `make cleanup`'s offer to remove the
