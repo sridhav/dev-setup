@@ -93,7 +93,7 @@ Git is the version history, and a private GitHub repo is the copy every machine 
 
 | Command | What it does |
 | --- | --- |
-| `make update` | Moves to the latest version on GitHub and applies it. Shows what's incoming, then upgrades every Homebrew formula and cask to its latest version. Stops without changing anything if this machine has unpushed edits, and only fast-forwards (never merges). |
+| `make update` | Moves to the latest version on GitHub and applies it. Shows what's incoming, then upgrades every Homebrew formula and cask to its latest version, then removes dependencies nothing needs any more and old versions (`brew autoremove`, `brew cleanup`). Stops without changing anything if this machine has unpushed edits, and only fast-forwards (never merges). |
 | `make version` | Shows which version this machine is on and how far behind or ahead it is. |
 | `make history` | Lists recent versions. |
 | `make rollback to=<commit or tag>` | Puts **this machine only** back on an earlier version and re-applies it. `make update` returns it to the latest. |

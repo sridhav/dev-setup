@@ -64,6 +64,17 @@ if load_brew; then
     info "$(printf '%s\n' "$outdated" | wc -l | tr -d ' ') to upgrade: $(printf '%s\n' "$outdated" | paste -sd ' ' -)"
     run brew upgrade || warn "some packages failed to upgrade"
   fi
+
+  # Then tidy up: formulae that were only installed as another's dependency and
+  # nothing needs any more (autoremove), and old versions plus the download
+  # cache (cleanup). Nothing you installed yourself is touched.
+  step "Clean up Homebrew"
+  unneeded="$(HOMEBREW_NO_AUTO_UPDATE=1 brew autoremove --dry-run 2>/dev/null | sed -n '2,$p')"
+  if [[ -n "$unneeded" ]]; then
+    info "no longer needed: $(printf '%s\n' "$unneeded" | paste -sd ' ' -)"
+    run brew autoremove --quiet || warn "brew autoremove failed"
+  fi
+  run brew cleanup --quiet || warn "brew cleanup failed"
 else
   warn "Homebrew not found; skipping upgrades"
 fi
