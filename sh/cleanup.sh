@@ -3,7 +3,7 @@
 # each one: y removes it, a removes it and every one after it, n keeps it and
 # counts as a use, so it isn't asked about again for another 30 days (tools that
 # only other programs run, like a git hook's, would otherwise come up every time).
-# Run by `make update`, or on its own with `make brew-prune`.
+# `make cleanup`. Not part of `make update`: removing things is only done when asked.
 #
 # Only extras are offered: what you installed yourself on top of
 # sh/packages.sh. The setup's own packages are never offered, since the next
@@ -91,7 +91,7 @@ fi
 
 for c in "${candidates[@]}"; do n=${c#*|}; info "${n%%|*}  (${n#*|})"; done
 if ((DRY_RUN)) || ! { : </dev/tty; } 2>/dev/null; then
-  info "not asking (dry run or no terminal); run 'make brew-prune' to choose"
+  info "not asking (dry run or no terminal); run 'make cleanup' in a terminal to choose"
   exit 0
 fi
 

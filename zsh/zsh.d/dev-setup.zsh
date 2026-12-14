@@ -39,8 +39,8 @@ typeset -g _DEV_SETUP_CACHE=$HOME/.cache/dev-setup
   } &>/dev/null &!
 }
 
-# Log which Homebrew commands you run, for `make update`'s offer to remove the
-# ones unused in 30 days (sh/brew-prune.sh). One empty file per command in
+# Log which Homebrew commands you run, for `make cleanup`'s offer to remove the
+# ones unused in 30 days (sh/cleanup.sh). One empty file per command in
 # brew-used/, whose modified time is the last run. No subprocess: $commands is
 # zsh's own command table and `: >|` is a builtin, so it costs nothing per
 # command. Catches each command in a pipeline or list, and through one alias.

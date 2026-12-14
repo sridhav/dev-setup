@@ -50,25 +50,12 @@ fi
 
 "$SCRIPTS/install.sh"
 
-# Homebrew: clean up first, so nothing about to go is upgraded, then upgrade
-# what's left. A failure warns and carries on: one broken formula shouldn't
-# stop the config from being applied.
+# Every Homebrew formula and cask on this machine, not only the setup's, to
+# its latest version. Casks that update themselves (auto_updates) are left to
+# do so. A failure warns and carries on: one broken formula shouldn't stop the
+# config from being applied. Removing whole packages you no longer use is a
+# separate, asked-for step: `make cleanup`.
 if load_brew; then
-  # Your own extras unused for 30 days, one question each (sh/brew-prune.sh);
-  # then formulae only installed as another's dependency that nothing needs any
-  # more (autoremove), and old versions plus the download cache (cleanup).
-  "$SCRIPTS/brew-prune.sh"
-  step "Clean up Homebrew"
-  unneeded="$(HOMEBREW_NO_AUTO_UPDATE=1 brew autoremove --dry-run 2>/dev/null | sed -n '2,$p')"
-  if [[ -n "$unneeded" ]]; then
-    info "no longer needed: $(printf '%s\n' "$unneeded" | paste -sd ' ' -)"
-    run brew autoremove --quiet || warn "brew autoremove failed"
-  fi
-  run brew cleanup --quiet || warn "brew cleanup failed"
-
-  # Every formula and cask still here, not only the setup's, to its latest
-  # version (brew removes the versions it replaces). Casks that update
-  # themselves (auto_updates) are left to do so.
   step "Upgrade Homebrew packages"
   run brew update --quiet
   outdated="$(HOMEBREW_NO_AUTO_UPDATE=1 brew outdated --quiet)"
@@ -78,8 +65,19 @@ if load_brew; then
     info "$(printf '%s\n' "$outdated" | wc -l | tr -d ' ') to upgrade: $(printf '%s\n' "$outdated" | paste -sd ' ' -)"
     run brew upgrade || warn "some packages failed to upgrade"
   fi
+
+  # Then tidy up: old versions left beside the new ones plus the download cache
+  # (cleanup), and formulae only installed as another's dependency that nothing
+  # needs any more (autoremove). Nothing you installed yourself is touched.
+  step "Clean up old Homebrew versions"
+  unneeded="$(HOMEBREW_NO_AUTO_UPDATE=1 brew autoremove --dry-run 2>/dev/null | sed -n '2,$p')"
+  if [[ -n "$unneeded" ]]; then
+    info "no longer needed: $(printf '%s\n' "$unneeded" | paste -sd ' ' -)"
+    run brew autoremove --quiet || warn "brew autoremove failed"
+  fi
+  run brew cleanup --quiet || warn "brew cleanup failed"
 else
-  warn "Homebrew not found; skipping cleanup and upgrades"
+  warn "Homebrew not found; skipping upgrades"
 fi
 
 "$SCRIPTS/plugins.sh"

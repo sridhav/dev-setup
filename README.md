@@ -93,7 +93,8 @@ Git is the version history, and a private GitHub repo is the copy every machine 
 
 | Command | What it does |
 | --- | --- |
-| `make update` | Moves to the latest version on GitHub and applies it. Shows what's incoming. Then cleans up Homebrew (offers, one by one, to remove your own extras unused for 30 days, see `make brew-prune`; removes dependencies nothing needs any more and old versions) and upgrades every formula and cask that's left to its latest version. Stops without changing anything if this machine has unpushed edits, and only fast-forwards (never merges). |
+| `make update` | Moves to the latest version on GitHub and applies it. Shows what's incoming, upgrades every Homebrew formula and cask to its latest version, then removes the old versions and dependencies nothing needs any more (`brew cleanup`, `brew autoremove`). Stops without changing anything if this machine has unpushed edits, and only fast-forwards (never merges). |
+| `make cleanup` | Offers, one by one, to remove Homebrew packages you added yourself (not the setup's own) that you haven't used in 30 days: `y` removes it, `n` keeps it for another 30 days, `a` removes it and all the rest. Apps go by when macOS last opened them; command-line tools by a log the shell keeps of what you run. |
 | `make version` | Shows which version this machine is on and how far behind or ahead it is. |
 | `make history` | Lists recent versions. |
 | `make rollback to=<commit or tag>` | Puts **this machine only** back on an earlier version and re-applies it. `make update` returns it to the latest. |
@@ -129,7 +130,7 @@ sh/
   lib.sh                  shared settings (plugins, links, backup paths) + helpers
   install.sh              runs steps/ in order (--dry-run, --force)
   steps/01-…16-*.sh       one script per install step, each re-runnable alone
-  update.sh               latest version from git + install + brew cleanup/upgrade + plugins   (make update)
+  update.sh               latest version from git + install + brew upgrade/cleanup + plugins   (make update)
   plugins.sh              sync oh-my-zsh, zsh/tmux/Neovim plugins
   upgrade.sh              newer brew + Neovim plugin versions
   push.sh ["message"]     commit + push
@@ -137,7 +138,7 @@ sh/
   backup.sh               snapshot all configs
   status.sh               uncommitted changes + unlinked configs
   brew-diff.sh            brew packages missing from sh/packages.sh
-  brew-prune.sh           offer to remove extras unused for 30 days (make brew-prune)
+  cleanup.sh              offer to remove extras unused for 30 days (make cleanup)
   theme.sh [light|dark] [--catppuccin|--cornea|--cornea-clear|--cornea-clear-medium|--cornea-lens|--cornea-lens-vivid]
                                      switch mode and/or theme profile; no argument prints both
   gen-theme.py "<theme>" <slug>       generate the per-theme colour files for a Ghostty theme
