@@ -18,6 +18,49 @@ local function element_icon(e)
 	return glyph, hl
 end
 
+-- The tab bar's ◀ ▶ markers (shown when there are more tabs than fit) are
+-- only text in bufferline: the right one even falls inside the last tab's
+-- click area, so clicking it opened that file. Wrap each in its own click
+-- region that scrolls the bar one tab that way, by opening the first file
+-- hidden on that side.
+local LEFT_MARKER, RIGHT_MARKER = "\u{f0d9}", "\u{f0da}"
+
+function _G.dev_setup_tab_scroll(side)
+	local state = require("bufferline.state")
+	local vis, all = state.visible_components, state.components
+	if #vis == 0 then
+		return
+	end
+	local edge = side == 1 and vis[1].id or vis[#vis].id
+	for i, c in ipairs(all) do
+		if c.id == edge then
+			local target = all[side == 1 and i - 1 or i + 1]
+			if target then
+				require("bufferline").go_to(side == 1 and i - 1 or i + 1, true)
+			end
+			return
+		end
+	end
+end
+
+function _G.dev_setup_tabline()
+	local line = _G.nvim_bufferline()
+	for side, icon in ipairs({ LEFT_MARKER, RIGHT_MARKER }) do
+		line = line:gsub(
+			"(%%#BufferLineTruncMarker# %d+ %%#BufferLineTruncMarker#" .. vim.pesc(icon) .. " )",
+			"%%" .. side .. "@v:lua.dev_setup_tab_scroll@%1%%X",
+			1
+		)
+	end
+	return line
+end
+
+-- bufferline points 'tabline' at itself on every setup(); call after each.
+local function setup(opts)
+	require("bufferline").setup(opts)
+	vim.o.tabline = "%!v:lua.dev_setup_tabline()"
+end
+
 -- Rebuilt whenever the colourscheme changes, so the tab bar follows
 -- `make light` / `make dark` and a profile switch in an open Neovim.
 local function make_opts()
@@ -54,6 +97,8 @@ local function make_opts()
 			tab_size = 22,
 			indicator = { style = "underline" },
 			get_element_icon = element_icon,
+			left_trunc_marker = LEFT_MARKER,
+			right_trunc_marker = RIGHT_MARKER,
 			diagnostics = "nvim_lsp",
 			always_show_bufferline = false,
 			-- Start the tabs after the file tree instead of drawing over it.
@@ -118,12 +163,12 @@ return {
 	},
 	opts = make_opts,
 	config = function(_, opts)
-		require("bufferline").setup(opts)
+		setup(opts)
 		vim.api.nvim_create_autocmd("ColorScheme", {
 			group = vim.api.nvim_create_augroup("dev_setup_bufferline", { clear = true }),
 			desc = "Rebuild the tab bar's colours after a theme switch",
 			callback = function()
-				require("bufferline").setup(make_opts())
+				setup(make_opts())
 			end,
 		})
 		-- BufEnter, not BufAdd: the file just opened is in a window by then,
