@@ -22,11 +22,17 @@
 # ever reach them again. Neovim's `--embed` server is the usual one (they grew
 # to ~1 GB each over days and ignored SIGTERM); Claude, the helper servers it
 # starts (MCP, its plugins) and Neovim's language servers can be left behind
-# the same way. Only those, by name, and only when orphaned: anything run in
-# the background on purpose (ollama, colima, docker, a dev server) is left
-# alone. Run on pane / window / session close (tmux/tmux.conf) and by every
-# new shell (zsh/zsh.d/dev-setup.zsh). Needs no tmux, so it comes before any
-# tmux call.
+# the same way. Three tests, all of which must hold, so nothing is stopped
+# that is meant to be running:
+#   1. it's one of those programs, by name (never ollama, colima, docker, a dev
+#      server), and not `claude -p` / a Claude service;
+#   2. it's orphaned: its parent is init (or a Linux desktop's systemd --user);
+#   3. its terminal is gone: the tmux pane named in its environment
+#      (TMUX_PANE) no longer exists, or it was started in a Ghostty tab outside
+#      tmux. A job started by launchd, cron or a GUI carries neither, so it is
+#      never touched, even though it is orphaned too.
+# Run on pane / window / session close (tmux/tmux.conf) and by every new shell
+# (zsh/zsh.d/dev-setup.zsh). Needs no tmux, so it comes before any tmux call.
 if [ "$1" = reap ]; then
   orphans() {
     # Orphans go to pid 1, or on a Linux desktop to the user's systemd.
@@ -39,12 +45,26 @@ if [ "$1" = reap ]; then
           x = o[i]; if (!(p[x] in r)) continue
           c = a[x]; split(c, w, " "); b = w[1]; sub(/.*\//, "", b)
           if (b == "nvim" && c ~ / --embed/) print x
-          else if (b == "claude" && c !~ /daemon|serve|--bg|remote/) print x
+          else if (b == "claude" && c !~ /daemon|serve|--bg|remote| -p( |$)| --print/) print x
           else if (b ~ /^(gopls|marksman|lua-language-server|rust-analyzer|clangd|terraform-ls|taplo|helm_ls|jdtls|ruff)$/) print x
           else if (c ~ /language-server|langserver|\/mason\/packages\//) print x
           else if (b ~ /^(node|npx|npm|bun|deno|uv|uvx|python[0-9.]*)$/ && c ~ /mcp|\/\.claude\//) print x
         }
-      }'
+      }' | while read -r x; do gone_terminal "$x" && echo "$x"; done
+  }
+  envof() { # the process's environment, one VAR=value per line
+    if [ -r "/proc/$1/environ" ]; then tr '\0' '\n' <"/proc/$1/environ"
+    else ps -E -p "$1" -o command= 2>/dev/null | tr ' ' '\n'; fi
+  }
+  gone_terminal() {
+    e=$(envof "$1")
+    pane=$(printf '%s\n' "$e" | sed -n 's/^TMUX_PANE=//p' | head -1)
+    if [ -n "$pane" ]; then
+      sock=$(printf '%s\n' "$e" | sed -n 's/^TMUX=\([^,]*\),.*/\1/p' | head -1)
+      ! tmux ${sock:+-S "$sock"} list-panes -a -F '#{pane_id}' 2>/dev/null | grep -qx -- "$pane"
+    else
+      printf '%s\n' "$e" | grep -qx 'TERM_PROGRAM=ghostty'
+    fi
   }
   # One sweep at a time: closing a session fires several hooks at once.
   lock=${TMPDIR:-/tmp}/dev-setup-reap.$(id -u)
