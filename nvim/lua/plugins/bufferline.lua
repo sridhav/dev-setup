@@ -88,13 +88,12 @@ local function make_opts()
 			right_mouse_command = function(n)
 				Snacks.bufdelete(n)
 			end,
-			-- Each tab a wide block with a full-cell gap either side (the
-			-- separator is drawn in the bar's colour), and the open one
-			-- underlined in the accent; colours in lua/config/theme.lua. A
-			-- tab can't be taller than its one terminal row, so width is the
-			-- only way to make it bigger.
+			-- Each tab a block with a full-cell gap either side (the separator
+			-- is drawn in the bar's colour), and the open one underlined in the
+			-- accent; colours in lua/config/theme.lua. tab_size 0: each tab is
+			-- as wide as its name, not padded out to a fixed width, so more fit.
 			separator_style = { "█", "█" },
-			tab_size = 22,
+			tab_size = 0,
 			indicator = { style = "underline" },
 			get_element_icon = element_icon,
 			left_trunc_marker = LEFT_MARKER,
