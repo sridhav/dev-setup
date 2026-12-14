@@ -68,20 +68,26 @@ if [ "$1" = reap ]; then
   }
   # One sweep at a time: closing a session fires several hooks at once.
   lock=${TMPDIR:-/tmp}/dev-setup-reap.$(id -u)
-  find "$lock" -maxdepth 0 -mmin +2 -exec rmdir {} \; 2>/dev/null # a sweep that died
+  find "$lock" -maxdepth 0 -mmin +1 -exec rmdir {} \; 2>/dev/null # a sweep that died
   mkdir "$lock" 2>/dev/null || exit 0
-  trap 'rmdir "$lock"' EXIT
-  sleep "${2:-2}" # let what the closed terminal hung up finish exiting
+  # Never outlive 10 seconds, whatever happens (normally it is gone in ~1).
+  (sleep 10 && kill -9 $$) 2>/dev/null &
+  guard=$!
+  trap 'kill $guard 2>/dev/null; rmdir "$lock"' EXIT
+  sleep "${2:-1}" # let what the closed terminal hung up finish exiting
+  alive() { for x in $1; do kill -0 "$x" 2>/dev/null && return 0; done; return 1; }
   # Twice: stopping a Claude orphans its own helpers, caught by the second pass.
   for pass in 1 2; do
     pids=$(orphans)
     [ -n "$pids" ] || break
     kill $pids 2>/dev/null
-    sleep 3
+    # Up to 2s to exit, checked every 0.2s, so a quick exit isn't waited on.
+    n=0
+    while alive "$pids" && [ $n -lt 10 ]; do sleep 0.2; n=$((n + 1)); done
     # KILL only what is still an orphan by the same rules (not a reused pid).
     left=$(orphans | grep -Fx "$(printf '%s\n' $pids)")
     [ -n "$left" ] && kill -9 $left 2>/dev/null
-    sleep 1
+    sleep 0.3
   done
   exit 0
 fi
