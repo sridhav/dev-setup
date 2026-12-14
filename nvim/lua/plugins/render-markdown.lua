@@ -1,6 +1,6 @@
 return {
 	"MeanderingProgrammer/render-markdown.nvim",
-	dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
+	dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-mini/mini.icons" },
 	ft = { "markdown" },
 	opts = {
 		-- Off by default: .md opens as plain source, and the nice view is the

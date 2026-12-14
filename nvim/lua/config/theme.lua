@@ -177,36 +177,42 @@ function M.lualine_theme()
   return t
 end
 
--- Bufferline highlights, in the same spirit as catppuccin's bufferline port:
--- the open buffer on the editor's own background, the rest sunk into the
--- mantle the bar is drawn on. Catppuccin keeps its port (M.bufferline below);
--- this is for the profiles that have none, which would otherwise be left with
--- whatever bufferline derives -- for a colourscheme that lies about
--- 'background', a near-black tab bar over a light page.
+-- Bufferline highlights for the profiles with no port of their own, which
+-- would otherwise be left with whatever bufferline derives -- for a
+-- colourscheme that lies about 'background', a near-black tab bar over a
+-- light page.
+--
+-- "Raised" tabs: the closed tabs are surface0 blocks on the mantle bar and the
+-- open one sits on the page's own base, so it reads as joined to the code.
+-- Putting the closed tabs on mantle too (Catppuccin's look) failed under the
+-- cornea profiles, whose base and mantle are a few shades apart: you could not
+-- tell which tab was open. The thick separators ("▌▐", bufferline.lua) are
+-- drawn in the bar's mantle, which is what leaves a gap between the blocks.
 function M.bufferline_highlights()
   local c = M.palette()
-  local hl, on_bar, on_page = {}, { bg = c.mantle }, { bg = c.base }
+  local hl, on_bar, on_page = {}, { bg = c.surface0 }, { bg = c.base }
   local function set(group, fg, bg, extra)
     hl[group] = vim.tbl_extend("force", { fg = fg, bg = bg }, extra or {})
   end
   set("fill", c.overlay0, c.mantle)
-  set("background", c.overlay1, c.mantle)
+  set("trunc_marker", c.overlay1, c.mantle)
+  set("background", c.subtext0, c.surface0)
   set("buffer_visible", c.subtext0, c.base)
   set("buffer_selected", c.text, c.base, { bold = true, italic = false })
-  set("separator", c.mantle, c.mantle)
+  set("separator", c.mantle, c.surface0)
   set("separator_visible", c.mantle, c.base)
   set("separator_selected", c.mantle, c.base)
   set("indicator_visible", c.base, c.base)
   set("indicator_selected", c.blue, c.base)
-  set("duplicate", c.overlay0, c.mantle, { italic = true })
+  set("duplicate", c.overlay1, c.surface0, { italic = true })
   set("duplicate_visible", c.subtext0, c.base, { italic = true })
   set("duplicate_selected", c.text, c.base, { italic = true })
-  set("tab", c.overlay1, c.mantle)
+  set("tab", c.subtext0, c.surface0)
   set("tab_selected", c.blue, c.base, { bold = true })
-  set("tab_separator", c.mantle, c.mantle)
+  set("tab_separator", c.mantle, c.surface0)
   set("tab_separator_selected", c.mantle, c.base)
   set("offset_separator", c.mantle, c.mantle)
-  -- One colour per state, on the bar or on the page depending on the tab.
+  -- One colour per state, on the tab block or on the page depending on the tab.
   for _, s in ipairs({
     { "modified", c.peach }, { "close_button", c.overlay1 },
     { "error", c.red }, { "warning", c.yellow }, { "info", c.sky }, { "hint", c.teal },
@@ -223,13 +229,28 @@ function M.bufferline_highlights()
 end
 
 -- Bufferline's colours for the active profile: Catppuccin's own port where it
--- applies, the table above otherwise.
+-- applies, the table above otherwise. Either way the open tab is underlined
+-- in the accent (indicator style "underline", bufferline.lua). bufferline's
+-- own default for that line's colour is TabLineSel's background, which some
+-- themes leave matching the page, so the line would not show.
 function M.bufferline()
+  local hl
   if M.profile() == "catppuccin" then
-    local ok, t = pcall(function() return require("catppuccin.special.bufferline").get_theme() end)
-    if ok and t then return t end
+    -- The port hands back a function that builds the table.
+    local ok, t = pcall(function()
+      local theme = require("catppuccin.special.bufferline").get_theme()
+      return type(theme) == "function" and theme() or theme
+    end)
+    if ok and type(t) == "table" then hl = t end
   end
-  return M.bufferline_highlights()
+  hl = hl or M.bufferline_highlights()
+  local blue = M.palette().blue
+  for name, spec in pairs(hl) do
+    if name == "buffer_selected" or name:match("_selected$") then
+      hl[name] = vim.tbl_extend("force", spec, { underline = true, sp = blue })
+    end
+  end
+  return hl
 end
 
 function M.apply()

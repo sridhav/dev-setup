@@ -79,7 +79,7 @@ Searches start at the **project root** (the language server's root, else the nea
 
 ## Buffers and windows
 
-Open files show as tabs along the top once there are two or more.
+Open files show as tabs along the top once there are two or more; the open one is raised and underlined. At most **8** stay open: opening a 9th closes the one used least recently (never a pinned one, one with unsaved changes, or one showing in a split). `<leader>bp` pins a file to keep it.
 
 | Key | Does |
 |---|---|
