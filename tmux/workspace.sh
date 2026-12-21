@@ -4,8 +4,10 @@
 #
 #   workspace.sh hide          Ctrl-s a: hide / show the Claude + shell column
 #   workspace.sh pop claude    Ctrl-s i: pop up the agent and jump in; again: back
-#   workspace.sh swap          Ctrl-s u: swap the agent pane between Claude and
-#                              OpenCode, in place (the old one is stopped)
+#   workspace.sh swap y|f      Ctrl-s u: swap the agent pane between Claude and
+#                              OpenCode, in place (the old one is stopped):
+#                              y resumes the window's session, f starts fresh
+#   workspace.sh agent <pane> <agent> [fresh]  start one, resuming the window's session
 #   workspace.sh pop term      Ctrl-s t: same for the shell
 #   workspace.sh pop editor    Ctrl-s e: back to the editor; restarts nvim if it quit
 #   workspace.sh toggle <role> Ctrl-s h n / c / t: hide or show neovim / Claude /
@@ -185,6 +187,45 @@ if [ "$1" = branches ]; then
   exit 0
 fi
 
+# Start an agent in a pane (zsh/zsh.d/workspace.zsh, swap, pop):
+#   workspace.sh agent <pane> <claude|opencode> [fresh]
+# Each window keeps one session ID per agent (@ws_sid_claude,
+# @ws_sid_opencode), chosen here before the agent starts, so swapping away
+# and back (Ctrl-s u, y) or restarting one that quit reopens the same
+# conversation, and a second window in the same folder never picks up this
+# one's. `fresh` (Ctrl-s u, f) chooses a new ID. Claude takes a new ID with
+# --session-id and an existing one with --resume; OpenCode's -s does both.
+# Typed into the pane's shell, so it gets the interactive PATH and the
+# opencode wrapper, and the shell stays if the agent exits.
+if [ "$1" = agent ]; then
+  pane=$2 a=${3:-claude}
+  newid() { (uuidgen 2>/dev/null || cat /proc/sys/kernel/random/uuid) | tr 'A-F' 'a-f'; }
+  sid=$(opt "sid_$a")
+  [ "$4" = fresh ] && sid=
+  case $a in
+    opencode)
+      if [ -z "$sid" ]; then
+        sid=ses_$(newid | tr -d - | cut -c1-26)
+        tmux set -w -t "$W" @ws_sid_opencode "$sid"
+      fi
+      cmd="opencode -s $sid" ;;
+    *)
+      if [ -z "$sid" ]; then
+        sid=$(newid)
+        tmux set -w -t "$W" @ws_sid_claude "$sid"
+      fi
+      # A session that never got a message has no file yet: start it again
+      # under the same ID rather than fail to resume it.
+      if [ -n "$(find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects" -maxdepth 2 -name "$sid.jsonl" 2>/dev/null | head -1)" ]; then
+        cmd="claude --resume $sid"
+      else
+        cmd="claude --session-id $sid"
+      fi ;;
+  esac
+  tmux send-keys -t "$pane" "$cmd" Enter
+  exit 0
+fi
+
 editor=$(opt editor)
 if [ -z "$editor" ]; then
   tmux display "No nvim workspace in this window (start one with: nvim)"
@@ -244,7 +285,14 @@ case "$1" in
     # The agent pane (role "claude", whichever agent runs in it) gets the other
     # agent: a fresh pane split from it, then the old one is killed, so the new
     # one takes its exact place and the after-kill-pane hook reaps what the
-    # old agent leaves behind (its MCP helpers).
+    # old agent leaves behind (its MCP helpers). $2 is the answer to Ctrl-s u:
+    # y resumes this window's session of the other agent, f starts a fresh
+    # one, anything else changes nothing.
+    case $2 in
+      y|Y|'') fresh= ;;
+      f|F) fresh=fresh ;;
+      *) exit 0 ;;
+    esac
     [ "$(opt hid_claude)" = 1 ] && unstash claude
     p=$(opt claude)
     if ! alive "$p"; then
@@ -257,8 +305,8 @@ case "$1" in
     new=$(tmux split-window -v -d -t "$p" -c "$dir" -P -F '#{pane_id}')
     tmux set -w -t "$W" @ws_claude "$new" \; set -w -t "$W" @ws_agent "$next"
     tmux kill-pane -t "$p"
-    tmux send-keys -t "$new" "$next" Enter
-    tmux select-pane -t "$new" \; display "agent: $next"
+    "$0" agent "$new" "$next" $fresh
+    tmux select-pane -t "$new" \; display "agent: $next${fresh:+ (new session)}"
     ;;
   toggle)
     role=$2
@@ -312,7 +360,7 @@ case "$1" in
     # Quit (/exit, :q) but the pane is still a shell: start it again.
     if [ "$(tmux display -p -t "$target" '#{pane_current_command}')" = zsh ]; then
       case "$2" in
-        claude) a=$(opt agent); tmux send-keys -t "$target" "${a:-claude}" Enter ;;
+        claude) "$0" agent "$target" "$(opt agent)" ;;
         editor) tmux send-keys -t "$target" nvim Enter ;;
       esac
     fi

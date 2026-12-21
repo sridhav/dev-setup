@@ -187,9 +187,11 @@ nvim() {
     agent=$(_ws_agent)
     claude=$(tmux split-window -h -d -l 40% -t "$TMUX_PANE" -c "$here" -P -F '#{pane_id}')
     term=$(tmux split-window -v -d -l 30% -t "$claude" -c "$here" -P -F '#{pane_id}')
-    # Started as a shell, then the agent typed into it: the pane gets the full
-    # interactive PATH (and the opencode wrapper), and if it exits the shell stays.
-    tmux send-keys -t "$claude" "$agent" Enter
+    # Started as a shell, then the agent typed into it (workspace.sh agent,
+    # which also gives the window its session ID, so Ctrl-s u can come back
+    # to it): the pane gets the full interactive PATH and the opencode
+    # wrapper, and if the agent exits the shell stays.
+    WS_WIN=$win ~/.config/tmux/workspace.sh agent "$claude" "$agent"
     tmux set -w -t "$win" @ws_claude "$claude" \; set -w -t "$win" @ws_term "$term" \
       \; set -w -t "$win" @ws_editor "$TMUX_PANE" \; set -w -t "$win" @ws_agent "$agent"
   fi
