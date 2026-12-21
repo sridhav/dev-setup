@@ -75,7 +75,12 @@ case "$cmd" in
     set_up || setup
     if [[ "$(state)" == on ]]; then skip "on"; exit 0; fi
     write_state on
-    ok "on: opencode now uses Token Pass (GLM 5.3 by default; already-open OpenCode keeps its config until restarted)"
+    if [[ -r "$OPENCODE_GO_STATE" ]] && grep -qx on "$OPENCODE_GO_STATE"; then
+      if ((DRY_RUN)); then info "would write off to $OPENCODE_GO_STATE"; else echo off > "$OPENCODE_GO_STATE"; fi
+      info "OpenCode Go turned off (one plan at a time; make opencode-go-on switches back)"
+    fi
+    opencode_replan
+    ok "on: opencode now uses Token Pass (GLM 5.3 by default)"
     ;;
   rotate)
     step "Token Pass key"
@@ -86,6 +91,7 @@ case "$cmd" in
     step "Token Pass for OpenCode"
     if [[ "$(state)" == off ]]; then skip "off"; exit 0; fi
     write_state off
+    opencode_replan
     ok "off: opencode uses its own config again (the key stays; make tokenpass-on turns it back on)"
     ;;
   *) warn "usage: $0 [on|off|rotate]"; exit 2 ;;

@@ -107,6 +107,20 @@ While it's on, OpenCode uses GLM 5.3. Inside OpenCode, `Tab` switches build / pl
 Pro: hard problems, only when you call it, it uses the allowance fastest) hand a job to a cheaper or stronger model.
 The models live in `opencode/tokenpass.json`.
 
+Or on an **OpenCode Go** subscription ($10/month, https://opencode.ai/console/go), with the same agents and models:
+
+| Command | What it does |
+| --- | --- |
+| `make opencode-go-on` | Plugs OpenCode into Go. The first time it signs in to your OpenCode account (`opencode auth login opencode`). Turns Token Pass off: one plan at a time. |
+| `make opencode-go-off` | Plugs it out. The sign-in stays, so `on` is instant. |
+| `make opencode-go` | Shows whether it's on and signed in. Usage is `/usage` in OpenCode or the Go page in the console (5-hour, weekly and monthly allowance, shared by every model). |
+
+Switching plan (either `on`, or `off`) restarts the OpenCode already open in nvim workspaces on the new plan, each
+resuming its session; OpenCode opened elsewhere keeps its plan until restarted.
+
+Keep **Use balance** off on the Go page (it is by default): at the limit Go then stops instead of billing your balance.
+The models live in `opencode/go.json`; `make tokenpass-on` switches back to Token Pass.
+
 ## Version control
 
 Git is the version history, and a private GitHub repo is the copy every machine pulls from. Every commit is a version.
@@ -161,6 +175,7 @@ sh/
   cleanup.sh              offer to remove extras unused for 30 days (make cleanup)
   agent.sh [claude|opencode]          the workspace's coding agent   (make agent-<name>)
   tokenpass.sh [on|off|rotate]        OpenCode on Vercel Token Pass   (make tokenpass-on/off)
+  opencode-go.sh [on|off]             OpenCode on OpenCode Go         (make opencode-go-on/off)
   theme.sh [light|dark] [--catppuccin|--cornea|--cornea-clear|--cornea-clear-medium|--cornea-lens|--cornea-lens-vivid]
                                      switch mode and/or theme profile; no argument prints both
   gen-theme.py "<theme>" <slug>       generate the per-theme colour files for a Ghostty theme
@@ -178,6 +193,7 @@ lazygit/config.yml        → ~/Library/Application Support/lazygit/config.yml
 k9s/skins/*.yaml          → ~/Library/Application Support/k9s/skins/  (Linux: ~/.config/k9s/)
 opencode/tui.json         → ~/.config/opencode/tui.json
 opencode/tokenpass.json   (not linked) models + agents, used only while Token Pass is on
+opencode/go.json          (not linked) models + agents, used only while OpenCode Go is on
 ```
 
 To re-run one step, e.g. after a failed plugin clone: `sh/steps/07-omz-plugins.sh`

@@ -223,6 +223,22 @@ AGENT_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/dev-setup/agent"
 # entry). Machine-only, never tracked. zsh/zsh.d/opencode.zsh reads the same
 # paths.
 TOKENPASS_STATE="${XDG_CACHE_HOME:-$HOME/.cache}/dev-setup/tokenpass"
+# OpenCode on an OpenCode Go subscription (sh/opencode-go.sh, `make
+# opencode-go-on/off`): on/off, the same way. The sign-in is OpenCode's own
+# (`opencode auth login opencode`), kept in OpenCode's data dir. At most one
+# of the two plans is on: turning one on turns the other off.
+OPENCODE_GO_STATE="${XDG_CACHE_HOME:-$HOME/.cache}/dev-setup/opencode-go"
+
+# After a plan switch: restart the OpenCode open in nvim workspaces, so the new
+# plan reaches them, resuming each window's session (tmux/workspace.sh replan).
+# OpenCode started outside a workspace keeps its plan until it's restarted.
+opencode_replan() {
+  command -v tmux >/dev/null 2>&1 && tmux list-sessions >/dev/null 2>&1 || return 0
+  if ((DRY_RUN)); then info "would restart OpenCode in open workspaces"; return 0; fi
+  local n
+  n=$("$DOTFILES/tmux/workspace.sh" replan 2>/dev/null) || return 0
+  [[ "$n" == 0 ]] || info "restarted OpenCode in $n workspace pane(s), sessions resumed"
+}
 TOKENPASS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/dev-setup"
 TOKENPASS_RC="$TOKENPASS_DIR/tokenpass.zsh"
 TOKENPASS_OPENCODE="$TOKENPASS_DIR/opencode-tokenpass.json"

@@ -8,6 +8,7 @@
 #                              OpenCode, in place (the old one is stopped):
 #                              y resumes the window's session, f starts fresh
 #   workspace.sh agent <pane> <agent> [fresh]  start one, resuming the window's session
+#   workspace.sh replan        OpenCode's plan changed: restart its open panes
 #   workspace.sh pop term      Ctrl-s t: same for the shell
 #   workspace.sh pop editor    Ctrl-s e: back to the editor; restarts nvim if it quit
 #   workspace.sh toggle <role> Ctrl-s h n / c / t: hide or show neovim / Claude /
@@ -223,6 +224,37 @@ if [ "$1" = agent ]; then
       fi ;;
   esac
   tmux send-keys -t "$pane" "$cmd" Enter
+  exit 0
+fi
+
+# OpenCode's plan changed (make tokenpass-on/off, make opencode-go-on/off):
+# restart every workspace agent pane that is running OpenCode, so it picks up
+# the new plan, resuming the window's session. respawn-pane -k stops the old
+# one the way closing a pane does (its TUI and private server exit with it;
+# reap mops up anything else) and keeps the pane ID, so @ws_claude stays
+# right. A pane where OpenCode was quit (just the shell) is left alone: it
+# gets the new plan when it's next started.
+if [ "$1" = replan ]; then
+  runs_opencode() { # pane: any process under it named opencode
+    root=$(tmux display -p -t "$1" '#{pane_pid}' 2>/dev/null) || return 1
+    ps -U "$(id -u)" -o pid=,ppid=,comm= | awk -v r="$root" '
+      { p[$1] = $2; c[$1] = $3 }
+      END { for (x in p) { n = c[x]; sub(/.*\//, "", n); if (n != "opencode") continue
+              y = x; while (y > 1) { if (y == r) { f = 1; exit }; y = p[y] } }
+            exit !f }'
+  }
+  n=0
+  for w in $(tmux list-windows -a -F '#{window_id}' 2>/dev/null); do
+    [ "$(tmux show -wqv -t "$w" @ws_agent)" = opencode ] || continue
+    p=$(tmux show -wqv -t "$w" @ws_claude)
+    [ -n "$p" ] && runs_opencode "$p" || continue
+    dir=$(tmux display -p -t "$p" '#{pane_current_path}')
+    tmux respawn-pane -k -t "$p" -c "$dir"
+    WS_WIN=$w "$0" agent "$p" opencode
+    n=$((n + 1))
+  done
+  [ $n -gt 0 ] && "$0" reap 2 >/dev/null 2>&1 &
+  echo "$n"
   exit 0
 fi
 

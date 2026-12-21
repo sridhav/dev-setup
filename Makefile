@@ -10,7 +10,7 @@ SHELL := /bin/bash
 
 S := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))/sh
 
-.PHONY: help install force-install dry-run backup update plugins upgrade push status brew-diff cleanup version history rollback release personal remove-iterm2 agent agent-claude agent-opencode tokenpass tokenpass-on tokenpass-off tokenpass-rotate theme light dark catppuccin light-catppuccin dark-catppuccin cornea light-cornea dark-cornea cornea-clear light-cornea-clear dark-cornea-clear cornea-clear-medium light-cornea-clear-medium dark-cornea-clear-medium cornea-lens light-cornea-lens dark-cornea-lens cornea-lens-vivid light-cornea-lens-vivid dark-cornea-lens-vivid
+.PHONY: help install force-install dry-run backup update plugins upgrade push status brew-diff cleanup version history rollback release personal remove-iterm2 agent agent-claude agent-opencode tokenpass tokenpass-on tokenpass-off tokenpass-rotate opencode-go opencode-go-on opencode-go-off theme light dark catppuccin light-catppuccin dark-catppuccin cornea light-cornea dark-cornea cornea-clear light-cornea-clear dark-cornea-clear cornea-clear-medium light-cornea-clear-medium dark-cornea-clear-medium cornea-lens light-cornea-lens dark-cornea-lens cornea-lens-vivid light-cornea-lens-vivid dark-cornea-lens-vivid
 
 help: ## Show this help
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[35m%-20s\033[0m %s\n", $$1, $$2}'
@@ -150,6 +150,15 @@ tokenpass-off: ## Plug OpenCode out of Token Pass (keeps the key, so tokenpass-o
 
 tokenpass-rotate: ## New Token Pass key, or switch Vercel team
 	@$(S)/tokenpass.sh rotate
+
+opencode-go: ## Show whether OpenCode uses an OpenCode Go subscription on this machine
+	@$(S)/opencode-go.sh
+
+opencode-go-on: ## Plug OpenCode into OpenCode Go (first time: sign in to OpenCode; turns Token Pass off)
+	@$(S)/opencode-go.sh on
+
+opencode-go-off: ## Plug OpenCode out of OpenCode Go (keeps the sign-in, so opencode-go-on is instant)
+	@$(S)/opencode-go.sh off
 
 remove-iterm2: ## macOS: move iTerm2 and its settings into ~/.dev-setup-backup/ (not run by make install)
 	@$(S)/remove-iterm2.sh
