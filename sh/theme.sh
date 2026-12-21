@@ -121,9 +121,9 @@ fi
 # light terminal. The file is Claude's own state and holds a lot besides the
 # theme, so it is rewritten atomically and every other key is preserved.
 #
-# opencode needs nothing: opencode/tui.json sets "mode": "system", which the
-# docs describe as following the terminal, and the machine-local opencode.json
-# does not override it.
+# opencode needs nothing: opencode/tui.json uses its "system" theme, which
+# reads Ghostty's live 16-colour palette, so it matches every profile and mode
+# (a named theme like "catppuccin" would stay Catppuccin under cornea).
 claude_cfg="$HOME/.claude.json"
 if [[ -r "$claude_cfg" ]] && command -v python3 >/dev/null 2>&1; then
   if ((DRY_RUN)); then

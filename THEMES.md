@@ -111,7 +111,7 @@ What picks the change up, and when:
 | tmux | immediately — `theme.sh` re-sources `~/.tmux.conf` (default socket only) |
 | Neovim | on `FocusGained`; both bars rebuild on `ColorScheme` |
 | k9s, lazygit | next launch, even from a shell opened beforehand (the wrappers in `zsh/zsh.d` re-read the cache) |
-| opencode | next launch (`"mode": "system"`, follows the terminal) |
+| opencode | immediately (the `system` theme re-reads the terminal palette) |
 | Claude Code | after a restart (`theme.sh` rewrites the `theme` key in `~/.claude.json`) |
 | the zsh prompt | only on `exec zsh` — the palette is fixed when the shell starts |
 
@@ -409,7 +409,7 @@ Neovim keeps the colours it started with.
 | Neovim | `nvim/lua/config/theme.lua` → the colourscheme + `nvim/lua/themes/<slug>.lua` | `FocusGained`, then `ColorScheme` for the bars |
 | lazygit | `config.yml` (Mocha) + `theme-<slug>.yml` layered through `$LG_CONFIG_FILE` | the `lazygit` wrapper, per launch |
 | k9s | `$K9S_SKIN` → `skins/<skin>.yaml` | the `k9s` wrapper, per launch |
-| opencode | `opencode/tui.json`, `"mode": "system"` | follows the terminal, nothing to do |
+| opencode | `opencode/tui.json`, theme `system`: Ghostty's own palette | follows the terminal, nothing to do; never name a theme there, or non-Catppuccin profiles break |
 | Claude Code | the `theme` key in `~/.claude.json` | `theme.sh` rewrites it atomically |
 
 ## Verify
