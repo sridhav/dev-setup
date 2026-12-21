@@ -110,7 +110,7 @@ Changes reach the other machines by git: `make push` on one, `make update` on ea
 **Add a tool that has colors**
 - Give it both flavours. If it takes a skin/theme *name* from the environment, key that off `$DEV_SETUP_FLAVOUR` (see `zsh/zsh.d/k9s.zsh`).
 - If it only takes config *files*, ship the dark theme in the tracked config and layer the light one over it (`lazygit/theme-latte.yml` via `$LG_CONFIG_FILE`, see `zsh/zsh.d/lazygit.zsh`). Never have `theme.sh` rewrite a tracked file: every machine's tree would go dirty and `make update` refuses to run on a dirty tree.
-- If it can follow the terminal or the OS by itself, prefer that and track one config (`opencode/tui.json` uses `"mode": "system"`).
+- If it can follow the terminal or the OS by itself, prefer that and track one config (`opencode/tui.json` sets `"theme": "system"`; `theme` must be a plain string, an object makes opencode drop the whole file).
 - Anything long-running needs a way to pick the change up: tmux is re-sourced by `theme.sh`, Neovim re-checks on `FocusGained`.
 - A tool that reads its theme from the environment needs a shell wrapper too: the exported variable is fixed when the shell starts, so `make light` would not reach a tool launched from an already-open shell. Call `dev_setup_flavour_now` in the wrapper (see `zsh/zsh.d/k9s.zsh`, `zsh/zsh.d/lazygit.zsh`) and keep the export for subprocesses that bypass it, like Neovim's `<leader>gg`.
 

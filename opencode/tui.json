@@ -1,7 +1,4 @@
 {
   "$schema": "https://opencode.ai/tui.json",
-  "theme": {
-    "name": "system",
-    "mode": "system"
-  }
+  "theme": "system"
 }
