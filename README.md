@@ -87,6 +87,26 @@ Configs are symlinked, so editing `~/.zshrc`, `~/.config/nvim/...` and so on edi
   easier-to-tell-apart colours (`make light-cornea-clear`, `make light-cornea-clear-medium`) or add more colour for
   lenses-in days (`make light-cornea-lens`, `make light-cornea-lens-vivid`).
 
+## Coding agent (Claude or OpenCode)
+
+`nvim` in tmux opens the editor with a coding agent beside it. `make agent-opencode` / `make agent-claude` picks
+which one new workspaces start on this machine (`make agent` shows it), and `Ctrl-s A` swaps one window's agent in
+the same pane.
+
+OpenCode can run on **Vercel Token Pass** ($5/month for a set of open-weight models), switched per machine:
+
+| Command | What it does |
+| --- | --- |
+| `make tokenpass-on` | Plugs OpenCode into Token Pass. The first time it needs `vercel login` and an active Token Pass (Vercel dashboard → AI Gateway → Token Pass), then previews and, if you say yes, creates a **Token Pass-only key**: at the limit it errors (429 for the 5-hour window, 403 for the month) instead of billing anything else. |
+| `make tokenpass-off` | Plugs it out: OpenCode runs on its own config again. The key stays, so `on` is instant. |
+| `make tokenpass` | Shows whether it's on. Usage, the 5-hour window and resets are on the Token Pass tab in the dashboard. |
+| `make tokenpass-rotate` | New key, or another Vercel team. |
+
+While it's on, OpenCode uses GLM 5.3. Inside OpenCode, `Tab` switches build / plan, `/models` picks any model, and
+`@quick` (GLM 5.3 Flash: small edits), `@bulk` (DeepSeek V4.1 Flash: reading lots, read-only) and `@deep` (Kimi K3.1
+Pro: hard problems, only when you call it, it uses the allowance fastest) hand a job to a cheaper or stronger model.
+The models live in `opencode/tokenpass.json`.
+
 ## Version control
 
 Git is the version history, and a private GitHub repo is the copy every machine pulls from. Every commit is a version.
@@ -139,6 +159,8 @@ sh/
   status.sh               uncommitted changes + unlinked configs
   brew-diff.sh            brew packages missing from sh/packages.sh
   cleanup.sh              offer to remove extras unused for 30 days (make cleanup)
+  agent.sh [claude|opencode]          the workspace's coding agent   (make agent-<name>)
+  tokenpass.sh [on|off|rotate]        OpenCode on Vercel Token Pass   (make tokenpass-on/off)
   theme.sh [light|dark] [--catppuccin|--cornea|--cornea-clear|--cornea-clear-medium|--cornea-lens|--cornea-lens-vivid]
                                      switch mode and/or theme profile; no argument prints both
   gen-theme.py "<theme>" <slug>       generate the per-theme colour files for a Ghostty theme
@@ -155,6 +177,7 @@ tmux/tmux.conf            → ~/.tmux.conf
 lazygit/config.yml        → ~/Library/Application Support/lazygit/config.yml
 k9s/skins/*.yaml          → ~/Library/Application Support/k9s/skins/  (Linux: ~/.config/k9s/)
 opencode/tui.json         → ~/.config/opencode/tui.json
+opencode/tokenpass.json   (not linked) models + agents, used only while Token Pass is on
 ```
 
 To re-run one step, e.g. after a failed plugin clone: `sh/steps/07-omz-plugins.sh`

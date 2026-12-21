@@ -209,6 +209,24 @@ RETIRED=(
   "path|$HOME/.nvm|mise which node && [ -z \"\$(nvm_globals_missing)\" ]"
 )
 
+# --------------------------------------------------------- coding agents ---
+# The agent the nvim workspace starts beside the editor (sh/agent.sh, `make
+# agent-<name>`). The first is the default. tmux/workspace.sh and
+# zsh/zsh.d/workspace.zsh read AGENT_CACHE themselves (they can't source this
+# file at shell startup), so keep the path in step with them.
+CODING_AGENTS=(claude opencode)
+AGENT_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/dev-setup/agent"
+
+# OpenCode on Vercel Token Pass (sh/tokenpass.sh, `make tokenpass-on/off`).
+# The state is on/off; TOKENPASS_DIR holds what the Vercel CLI writes on this
+# machine (the Token Pass-scoped key's env export, and its OpenCode provider
+# entry). Machine-only, never tracked. zsh/zsh.d/opencode.zsh reads the same
+# paths.
+TOKENPASS_STATE="${XDG_CACHE_HOME:-$HOME/.cache}/dev-setup/tokenpass"
+TOKENPASS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/dev-setup"
+TOKENPASS_RC="$TOKENPASS_DIR/tokenpass.zsh"
+TOKENPASS_OPENCODE="$TOKENPASS_DIR/opencode-tokenpass.json"
+
 # repo path -> target path
 LINKS=(
   "zsh/zshrc|$HOME/.zshrc"
@@ -233,6 +251,7 @@ LINKS=(
   "zsh/zsh.d/zoxide.zsh|$HOME/.zsh.d/zoxide.zsh"
   "zsh/zsh.d/sesh.zsh|$HOME/.zsh.d/sesh.zsh"
   "zsh/zsh.d/workspace.zsh|$HOME/.zsh.d/workspace.zsh"
+  "zsh/zsh.d/opencode.zsh|$HOME/.zsh.d/opencode.zsh"
   "tmux/workspace.sh|$HOME/.config/tmux/workspace.sh"
   "ghostty/config|$HOME/.config/ghostty/config"
   # Keybindings etc. that differ per OS; the shared config includes platform.conf.

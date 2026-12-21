@@ -10,7 +10,7 @@ SHELL := /bin/bash
 
 S := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))/sh
 
-.PHONY: help install force-install dry-run backup update plugins upgrade push status brew-diff cleanup version history rollback release personal remove-iterm2 theme light dark catppuccin light-catppuccin dark-catppuccin cornea light-cornea dark-cornea cornea-clear light-cornea-clear dark-cornea-clear cornea-clear-medium light-cornea-clear-medium dark-cornea-clear-medium cornea-lens light-cornea-lens dark-cornea-lens cornea-lens-vivid light-cornea-lens-vivid dark-cornea-lens-vivid
+.PHONY: help install force-install dry-run backup update plugins upgrade push status brew-diff cleanup version history rollback release personal remove-iterm2 agent agent-claude agent-opencode tokenpass tokenpass-on tokenpass-off tokenpass-rotate theme light dark catppuccin light-catppuccin dark-catppuccin cornea light-cornea dark-cornea cornea-clear light-cornea-clear dark-cornea-clear cornea-clear-medium light-cornea-clear-medium dark-cornea-clear-medium cornea-lens light-cornea-lens dark-cornea-lens cornea-lens-vivid light-cornea-lens-vivid dark-cornea-lens-vivid
 
 help: ## Show this help
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[35m%-20s\033[0m %s\n", $$1, $$2}'
@@ -129,6 +129,27 @@ release: ## Tag the current version (vYYYY.MM.DD, or name=...) and push the tag
 
 personal: ## Generate ~/.zsh.d/personal.zsh with GitHub credentials (re-run with force=1 to overwrite)
 	@$(S)/personal.sh $(if $(filter 1,$(force)),--force)
+
+agent: ## Show which coding agent new nvim workspaces start (Ctrl-s A swaps one window)
+	@$(S)/agent.sh
+
+agent-claude: ## New nvim workspaces start Claude Code (this machine)
+	@$(S)/agent.sh claude
+
+agent-opencode: ## New nvim workspaces start OpenCode (this machine)
+	@$(S)/agent.sh opencode
+
+tokenpass: ## Show whether OpenCode uses Vercel Token Pass on this machine
+	@$(S)/tokenpass.sh
+
+tokenpass-on: ## Plug OpenCode into Vercel Token Pass (first time: sets up a Token Pass-only key after a preview)
+	@$(S)/tokenpass.sh on
+
+tokenpass-off: ## Plug OpenCode out of Token Pass (keeps the key, so tokenpass-on is instant)
+	@$(S)/tokenpass.sh off
+
+tokenpass-rotate: ## New Token Pass key, or switch Vercel team
+	@$(S)/tokenpass.sh rotate
 
 remove-iterm2: ## macOS: move iTerm2 and its settings into ~/.dev-setup-backup/ (not run by make install)
 	@$(S)/remove-iterm2.sh

@@ -3,7 +3,9 @@
 # Claude pane and a shell pane in one tmux window. Bound in tmux/tmux.conf.
 #
 #   workspace.sh hide          Ctrl-s a: hide / show the Claude + shell column
-#   workspace.sh pop claude    Ctrl-s i: pop up Claude and jump in; again: back
+#   workspace.sh pop claude    Ctrl-s i: pop up the agent and jump in; again: back
+#   workspace.sh swap          Ctrl-s A: swap the agent pane between Claude and
+#                              OpenCode, in place (the old one is stopped)
 #   workspace.sh pop term      Ctrl-s t: same for the shell
 #   workspace.sh pop editor    Ctrl-s e: back to the editor; restarts nvim if it quit
 #   workspace.sh toggle <role> Ctrl-s h n / c / t: hide or show neovim / Claude /
@@ -25,7 +27,9 @@
 # the same way. Three tests, all of which must hold, so nothing is stopped
 # that is meant to be running:
 #   1. it's one of those programs, by name (never ollama, colima, docker, a dev
-#      server), and not `claude -p` / a Claude service;
+#      server), and not `claude -p` / a Claude service; OpenCode's TUI and the
+#      private server `--standalone` gives it (`serve --stdio`) count, never
+#      its shared `serve --service` daemon, `opencode run` or a `serve` you ran;
 #   2. it's orphaned: its parent is init (or a Linux desktop's systemd --user);
 #   3. its terminal is gone: the tmux pane named in its environment
 #      (TMUX_PANE) no longer exists, or it was started in a Ghostty tab outside
@@ -46,6 +50,7 @@ if [ "$1" = reap ]; then
           c = a[x]; split(c, w, " "); b = w[1]; sub(/.*\//, "", b)
           if (b == "nvim" && c ~ / --embed/) print x
           else if (b == "claude" && c !~ /daemon|serve|--bg|remote| -p( |$)| --print/) print x
+          else if (b == "opencode" && c !~ /--service| run( |$)/ && (c !~ / serve( |$)/ || c ~ /--stdio/)) print x
           else if (b ~ /^(gopls|marksman|lua-language-server|rust-analyzer|clangd|terraform-ls|taplo|helm_ls|jdtls|ruff)$/) print x
           else if (c ~ /language-server|langserver|\/mason\/packages\//) print x
           else if (b ~ /^(node|npx|npm|bun|deno|uv|uvx|python[0-9.]*)$/ && c ~ /mcp|\/\.claude\//) print x
@@ -235,6 +240,26 @@ unstash() {
 }
 
 case "$1" in
+  swap)
+    # The agent pane (role "claude", whichever agent runs in it) gets the other
+    # agent: a fresh pane split from it, then the old one is killed, so the new
+    # one takes its exact place and the after-kill-pane hook reaps what the
+    # old agent leaves behind (its MCP helpers).
+    [ "$(opt hid_claude)" = 1 ] && unstash claude
+    p=$(opt claude)
+    if ! alive "$p"; then
+      tmux display "No agent pane here (Ctrl-s i brings it back)"
+      exit 0
+    fi
+    cur=$(opt agent)
+    case ${cur:-claude} in claude) next=opencode ;; *) next=claude ;; esac
+    dir=$(tmux display -p -t "$p" '#{pane_current_path}')
+    new=$(tmux split-window -v -d -t "$p" -c "$dir" -P -F '#{pane_id}')
+    tmux set -w -t "$W" @ws_claude "$new" \; set -w -t "$W" @ws_agent "$next"
+    tmux kill-pane -t "$p"
+    tmux send-keys -t "$new" "$next" Enter
+    tmux select-pane -t "$new" \; display "agent: $next"
+    ;;
   toggle)
     role=$2
     p=$(opt "$role")
@@ -287,7 +312,7 @@ case "$1" in
     # Quit (/exit, :q) but the pane is still a shell: start it again.
     if [ "$(tmux display -p -t "$target" '#{pane_current_command}')" = zsh ]; then
       case "$2" in
-        claude) tmux send-keys -t "$target" claude Enter ;;
+        claude) a=$(opt agent); tmux send-keys -t "$target" "${a:-claude}" Enter ;;
         editor) tmux send-keys -t "$target" nvim Enter ;;
       esac
     fi

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "enabled_providers": ["vercel"],
+  "model": "vercel/zai/glm-5.3",
+  "small_model": "vercel/zai/glm-5.3-flash",
+  "agent": {
+    "build": {
+      "model": "vercel/zai/glm-5.3",
+      "permission": { "task": { "deep": "deny" } }
+    },
+    "plan": {
+      "model": "vercel/zai/glm-5.3",
+      "permission": { "task": { "deep": "deny" } }
+    },
+    "explore": {
+      "model": "vercel/deepseek/deepseek-v4.1-flash"
+    },
+    "quick": {
+      "mode": "subagent",
+      "description": "Small, well-defined jobs: a one-line fix, a rename, explaining a snippet, repetitive edits. Prefer this over the main model for anything simple.",
+      "model": "vercel/zai/glm-5.3-flash"
+    },
+    "bulk": {
+      "mode": "subagent",
+      "description": "Read-only, high-volume work: reading many or large files, logs and diffs, summarising, searching a big repository.",
+      "model": "vercel/deepseek/deepseek-v4.1-flash",
+      "permission": { "edit": "deny" }
+    },
+    "deep": {
+      "mode": "subagent",
+      "description": "Hard architecture questions and difficult debugging. Uses the Token Pass allowance about 7x faster than the default, so it only runs when the user calls @deep.",
+      "model": "vercel/moonshotai/kimi-k3.1-pro"
+    }
+  }
+}

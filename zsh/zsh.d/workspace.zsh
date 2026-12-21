@@ -1,5 +1,6 @@
-# `nvim` inside tmux opens a workspace: the editor on the left, Claude Code top
-# right and a shell under it, in this window. New windows stay a plain shell
+# `nvim` inside tmux opens a workspace: the editor on the left, the coding
+# agent top right (Claude Code, or OpenCode: make agent-opencode, Ctrl-s A to
+# swap) and a shell under it, in this window. New windows stay a plain shell
 # until you type nvim.
 #
 #   - One per window: running nvim again reuses the panes, never adds more.
@@ -26,6 +27,16 @@ _WS_MTIME=$(zstat +mtime "$_WS_SRC" 2>/dev/null)
 # `make light` / `make dark`). A window stores the *name*, #{@tag_3}, so a mode
 # switch recolours it. Every window of a project shares one; open projects
 # never share one until all 8 are taken.
+# The agent a new workspace starts: $DEV_SETUP_AGENT for one shell, else this
+# machine's choice (make agent-<name>, sh/agent.sh), else claude. One that
+# isn't installed falls back to claude.
+_ws_agent() {
+  local a=${DEV_SETUP_AGENT:-} f=${XDG_CACHE_HOME:-$HOME/.cache}/dev-setup/agent
+  [[ -z $a && -r $f ]] && read -r a < "$f" 2>/dev/null
+  case $a in claude|opencode) ;; *) a=claude ;; esac
+  (( $+commands[$a] )) || a=claude
+  print -n $a
+}
 _ws_key() { print -n ${$(git -C "$1" rev-parse --show-toplevel 2>/dev/null):-$1}; }
 _ws_accent() {
   local key=$(_ws_key "$1") line c n taken
@@ -167,17 +178,20 @@ nvim() {
   # list above.
   tmux set -w -t "$win" @ws_color "$(_ws_accent "$here")" \; set -w -t "$win" @ws_key "$(_ws_key "$here")"
 
-  # Claude + shell column, created once per window.
-  local claude term
+  # Agent + shell column, created once per window. The agent pane keeps the
+  # role name "claude" (@ws_claude, Ctrl-s i) whichever agent runs in it;
+  # @ws_agent says which one (_ws_agent, swapped with Ctrl-s A).
+  local claude term agent
   claude=$(tmux show -wqv -t "$win" @ws_claude)
   if [[ -z $claude ]] || ! tmux list-panes -t "$win" -F '#{pane_id}' | grep -qx -- "$claude"; then
+    agent=$(_ws_agent)
     claude=$(tmux split-window -h -d -l 40% -t "$TMUX_PANE" -c "$here" -P -F '#{pane_id}')
     term=$(tmux split-window -v -d -l 30% -t "$claude" -c "$here" -P -F '#{pane_id}')
-    # Started as a shell, then claude typed into it: the pane gets the full
-    # interactive PATH, and if Claude exits the shell stays.
-    tmux send-keys -t "$claude" claude Enter
+    # Started as a shell, then the agent typed into it: the pane gets the full
+    # interactive PATH (and the opencode wrapper), and if it exits the shell stays.
+    tmux send-keys -t "$claude" "$agent" Enter
     tmux set -w -t "$win" @ws_claude "$claude" \; set -w -t "$win" @ws_term "$term" \
-      \; set -w -t "$win" @ws_editor "$TMUX_PANE"
+      \; set -w -t "$win" @ws_editor "$TMUX_PANE" \; set -w -t "$win" @ws_agent "$agent"
   fi
 
   # Quitting nvim leaves the workspace up: Claude keeps its conversation, and
