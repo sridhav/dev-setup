@@ -130,7 +130,7 @@ release: ## Tag the current version (vYYYY.MM.DD, or name=...) and push the tag
 personal: ## Generate ~/.zsh.d/personal.zsh with GitHub credentials (re-run with force=1 to overwrite)
 	@$(S)/personal.sh $(if $(filter 1,$(force)),--force)
 
-agent: ## Show which coding agent new nvim workspaces start (Ctrl-s A swaps one window)
+agent: ## Show which coding agent new nvim workspaces start (Ctrl-s u swaps one window)
 	@$(S)/agent.sh
 
 agent-claude: ## New nvim workspaces start Claude Code (this machine)

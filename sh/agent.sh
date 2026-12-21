@@ -3,7 +3,7 @@
 #   sh/agent.sh            show the current one
 #   sh/agent.sh <name>     use <name> in new workspaces on this machine
 # Machine-only: the choice lives in AGENT_CACHE, never in a tracked file.
-# One window can still swap its agent in place with Ctrl-s A.
+# One window can still swap its agent in place with Ctrl-s u.
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 name="" flags=()
@@ -24,7 +24,7 @@ current() {
 }
 
 if [[ -z "$name" ]]; then
-  echo "workspace agent: $(current)   (choices: ${CODING_AGENTS[*]}; swap one window with Ctrl-s A)"
+  echo "workspace agent: $(current)   (choices: ${CODING_AGENTS[*]}; swap one window with Ctrl-s u)"
   exit 0
 fi
 
@@ -43,4 +43,4 @@ if [[ "$(current)" == "$name" ]] && [[ -r "$AGENT_CACHE" ]]; then
 fi
 run mkdir -p "$(dirname "$AGENT_CACHE")"
 if ((DRY_RUN)); then info "would write $name to $AGENT_CACHE"; else echo "$name" > "$AGENT_CACHE"; fi
-ok "new workspaces start $name (open ones keep theirs; Ctrl-s A swaps)"
+ok "new workspaces start $name (open ones keep theirs; Ctrl-s u swaps)"

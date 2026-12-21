@@ -4,7 +4,7 @@
 #
 #   workspace.sh hide          Ctrl-s a: hide / show the Claude + shell column
 #   workspace.sh pop claude    Ctrl-s i: pop up the agent and jump in; again: back
-#   workspace.sh swap          Ctrl-s A: swap the agent pane between Claude and
+#   workspace.sh swap          Ctrl-s u: swap the agent pane between Claude and
 #                              OpenCode, in place (the old one is stopped)
 #   workspace.sh pop term      Ctrl-s t: same for the shell
 #   workspace.sh pop editor    Ctrl-s e: back to the editor; restarts nvim if it quit

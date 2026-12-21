@@ -283,7 +283,7 @@ The bar at the top has no tabs. Left: the window you're in and its active pane, 
 | `Ctrl-s h` then `n` / `c` / `t` | Hide / show just neovim / the agent / the terminal (it keeps running, shrunk to a sliver; the others take the room). Same keys again bring it back; so does its pop key |
 | `Ctrl-s e` | Back to the editor; quit nvim? this reopens it |
 | `Ctrl-s i` / `Ctrl-s t` | Pop up the agent / the shell and jump in; same key goes back (and re-hides). Exited or closed it? The same key brings it back |
-| `Ctrl-s A` | Swap this window's agent between Claude and OpenCode, in the same pane (asks first: the running one is stopped) |
+| `Ctrl-s u` | Swap this window's agent between Claude and OpenCode, in the same pane (asks first: the running one is stopped) |
 | `Ctrl-s w` | **What's open:** every session and window as a tree with a live preview. Each row: project colour chip, what runs where, git branch, folder (shortened from the front when long), pane count, last used, and `needs you` when an agent rang. `j`/`k` or arrows move, `Enter` opens, `x` closes, `/` searches |
 | `Ctrl-s s` | Same tree, sessions folded |
 | `Ctrl-s c` | New window, same directory |

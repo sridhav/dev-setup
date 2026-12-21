@@ -1,5 +1,5 @@
 # `nvim` inside tmux opens a workspace: the editor on the left, the coding
-# agent top right (Claude Code, or OpenCode: make agent-opencode, Ctrl-s A to
+# agent top right (Claude Code, or OpenCode: make agent-opencode, Ctrl-s u to
 # swap) and a shell under it, in this window. New windows stay a plain shell
 # until you type nvim.
 #
@@ -180,7 +180,7 @@ nvim() {
 
   # Agent + shell column, created once per window. The agent pane keeps the
   # role name "claude" (@ws_claude, Ctrl-s i) whichever agent runs in it;
-  # @ws_agent says which one (_ws_agent, swapped with Ctrl-s A).
+  # @ws_agent says which one (_ws_agent, swapped with Ctrl-s u).
   local claude term agent
   claude=$(tmux show -wqv -t "$win" @ws_claude)
   if [[ -z $claude ]] || ! tmux list-panes -t "$win" -F '#{pane_id}' | grep -qx -- "$claude"; then

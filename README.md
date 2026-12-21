@@ -90,7 +90,7 @@ Configs are symlinked, so editing `~/.zshrc`, `~/.config/nvim/...` and so on edi
 ## Coding agent (Claude or OpenCode)
 
 `nvim` in tmux opens the editor with a coding agent beside it. `make agent-opencode` / `make agent-claude` picks
-which one new workspaces start on this machine (`make agent` shows it), and `Ctrl-s A` swaps one window's agent in
+which one new workspaces start on this machine (`make agent` shows it), and `Ctrl-s u` swaps one window's agent in
 the same pane.
 
 OpenCode can run on **Vercel Token Pass** ($5/month for a set of open-weight models), switched per machine:
