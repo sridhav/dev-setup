@@ -21,7 +21,10 @@ install_policy() {
 
 if is_macos; then
   if [[ ! -d "$BRAVE_APP" ]]; then
-    if ((DRY_RUN)); then info "Brave not installed yet (step 04 installs it)"; else warn "$BRAVE_APP missing (step 04 installs the brave-browser cask)"; exit 1; fi
+    # Normally step 04 has already installed it; this makes `make browser` work alone.
+    info "installing brave-browser"
+    run brew install --cask brave-browser
+    ok "Brave"
   else
     skip "Brave"
   fi
