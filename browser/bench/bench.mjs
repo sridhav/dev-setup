@@ -262,7 +262,12 @@ for (let run = 1; run <= RUNS; run++) for (const name of names) {
       if (k !== "sites") log(name, k, JSON.stringify(r[k]).slice(0, 200));
       save();
     }
-  } catch (e) { r.error = e.message; log(name, "ERROR", e.message); }
+  } catch (e) {
+    r.error = e.message; log(name, "ERROR", e.message);
+    if (name === "safari" && !r.startupMs)
+      log("safari", "turn on automation: run `sudo safaridriver --enable`; if it still fails, Safari > Settings > Advanced > " +
+        "Show features for web developers, then Develop > Allow Remote Automation. Quit Safari and re-run.");
+  }
   try { await wd("DELETE", "/session/$S"); } catch {}
   r.battery = { minutes: +((Date.now() - run0) / 60e3).toFixed(1), avgWatts: quick ? null : avgW(run0, Date.now()) };
   drv.kill(); await sleep(3000);
