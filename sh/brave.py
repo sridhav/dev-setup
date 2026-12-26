@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Apply browser/ settings that are not plain policy files. Used by step 18.
 
-  brave.py defaults <recommended.json> [--dry-run]
-      macOS: write the recommended policies into the user's com.brave.Browser
-      defaults (not forced, so Brave treats them as recommended: the user can
-      still change them in Settings).
+  brave.py defaults <settings.json> [--domain <domain or plist path>] [--dry-run]
+      macOS: write each key whose value differs into a defaults domain
+      (com.brave.Browser unless --domain: not forced, so Brave treats them as
+      recommended and the user can still change them). Step 19 uses it for
+      Amphetamine's sandboxed preferences too.
   brave.py merge <a.json> <b.json>...
       Print the JSON objects merged (later files win), e.g. the shared
       policies plus the macOS-only ones.
@@ -26,9 +27,9 @@ import sys
 DOMAIN = "com.brave.Browser"
 
 
-def defaults(spec, dry):
+def defaults(spec, dry, domain=DOMAIN):
     want = json.load(open(spec))
-    out = subprocess.run(["defaults", "export", DOMAIN, "-"], capture_output=True)
+    out = subprocess.run(["defaults", "export", domain, "-"], capture_output=True)
     have = plistlib.loads(out.stdout) if out.returncode == 0 and out.stdout else {}
     changed = False
     for key, val in want.items():
@@ -42,7 +43,7 @@ def defaults(spec, dry):
             args = ["-string", str(val)]
         print(("would set " if dry else "set ") + key)
         if not dry:
-            subprocess.run(["defaults", "write", DOMAIN, key] + args, check=True)
+            subprocess.run(["defaults", "write", domain, key] + args, check=True)
         changed = True
     return 0 if changed else 10
 
@@ -108,8 +109,11 @@ def pin_cinnamon(app, dry):
 def main(argv):
     dry = "--dry-run" in argv
     args = [a for a in argv if a != "--dry-run"]
+    domain = DOMAIN
+    if "--domain" in args:
+        i = args.index("--domain"); domain = args[i + 1]; del args[i:i + 2]
     if args[:1] == ["defaults"] and len(args) == 2:
-        return defaults(args[1], dry)
+        return defaults(args[1], dry, domain)
     if args[:1] == ["merge"] and len(args) >= 2:
         return merged(args[1:])
     if args[:1] == ["pin-cinnamon"] and len(args) == 2:

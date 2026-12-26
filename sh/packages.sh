@@ -19,6 +19,13 @@ FORMULAE=(
 MACOS_FORMULAE=(
   colima docker docker-buildx docker-compose
   duti   # step 15: sets Ghostty as the handler for shell scripts
+  mas    # step 19: installs Mac App Store apps (MAS_APPS) from the command line
+)
+
+# Mac App Store apps, "id|App name" (the name of /Applications/<name>.app).
+# Step 19 installs them with mas; you must be signed in to the App Store.
+MAS_APPS=(
+  "937984704|Amphetamine"   # keep-awake + cursor movement; settings in amphetamine/settings.json
 )
 
 # macOS apps and fonts (Homebrew casks). On Linux, step 04 installs Ghostty and
