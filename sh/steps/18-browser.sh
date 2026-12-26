@@ -54,9 +54,12 @@ if is_macos; then
   elif [[ -L "$host_dst" && "$(readlink "$host_dst")" == "$host_src" ]]; then
     skip "Apple Passwords helper"
   else
-    run mkdir -p "$(dirname "$host_dst")"
-    run ln -sfn "$host_src" "$host_dst"
-    ok "Apple Passwords helper"
+    # A failure here (e.g. macOS refusing the folder) must not stop the install.
+    if run mkdir -p "$(dirname "$host_dst")" && run ln -sfn "$host_src" "$host_dst"; then
+      ok "Apple Passwords helper"
+    else
+      warn "could not link the Apple Passwords helper into $(dirname "$host_dst"); open Brave once, then re-run make browser"
+    fi
   fi
   rc=0
   python3 "$PY" defaults "$B/recommended.json" $dry || rc=$?
@@ -85,7 +88,11 @@ if pgrep -x "$BRAVE_PROCESS" >/dev/null 2>&1; then
 else
   rc=0
   python3 "$PY" prefs "$B/prefs.json" "$BRAVE_PROFILE/Preferences" $dry || rc=$?
-  case $rc in 0) ok "vertical tabs, plain new tab" ;; 10) skip "vertical tabs, plain new tab" ;; *) exit $rc ;; esac
+  case $rc in
+    0) ok "vertical tabs, plain new tab" ;;
+    10) skip "vertical tabs, plain new tab" ;;
+    *) warn "could not write $BRAVE_PROFILE/Preferences; open Brave once, quit it, then re-run make browser" ;;
+  esac
 fi
 
 # Default browser and Dock/panel pin: done once per machine (marker files), so
