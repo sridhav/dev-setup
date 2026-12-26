@@ -202,6 +202,8 @@ OMZ_THEMES=(
   "powerlevel10k|https://github.com/romkatv/powerlevel10k.git"
 )
 NODE_VERSION="24"
+# Pinned for make browser-bench (chromedriver follows Brave's own version).
+GECKODRIVER_VERSION="0.37.1"
 
 # What this setup used to install and no longer does. Step 17 removes each one
 # from every machine (`make update` runs it), but only once the check -- the

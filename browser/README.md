@@ -44,3 +44,20 @@ if MDM already owns it) and the user's `com.brave.Browser` defaults
 | "Managed by your organization" in the menu | Expected: it's these policies |
 | Netflix / Spotify on Linux | Accept Brave's Widevine prompt (x86_64 only) |
 | Missing a uBlock filter list | Shields uses the same lists; add more at `brave://settings/shields/filters` |
+
+## Benchmark
+
+`make browser-bench` races Safari (macOS), Firefox and Brave, whichever are
+installed: Speedometer 3.1, JetStream 2.2, MotionMark 1.3.1, startup, 20 tabs
+at once (load time, memory, idle CPU and power), 1080p video (CPU, power), ad
+and tracker blocking, and single-site loads. It writes
+`/tmp/browser-bench/<time>/report.html` (also `/tmp/browser-bench/latest`) and
+opens it. Options: `quick=1` (skip the long benchmarks, ~2 min a browser),
+`browsers=brave,firefox`, `runs=2`.
+
+- Unplug the charger to get power figures, and quit the browsers first.
+- Safari needs `sudo safaridriver --enable` once.
+- Drivers go in `~/.cache/dev-setup/browser-bench/`: geckodriver at
+  `GECKODRIVER_VERSION` (`sh/lib.sh`), chromedriver matched to Brave's version.
+- If the network's DNS already blocks ads (a Pi-hole or AdGuard router), the
+  report says the ad-blocking result is inconclusive.

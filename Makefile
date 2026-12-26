@@ -10,7 +10,7 @@ SHELL := /bin/bash
 
 S := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))/sh
 
-.PHONY: help install browser force-install dry-run backup update plugins upgrade push status brew-diff cleanup version history rollback release personal remove-iterm2 agent agent-claude agent-opencode tokenpass tokenpass-on tokenpass-off tokenpass-rotate opencode-go opencode-go-on opencode-go-off theme light dark catppuccin light-catppuccin dark-catppuccin cornea light-cornea dark-cornea cornea-clear light-cornea-clear dark-cornea-clear cornea-clear-medium light-cornea-clear-medium dark-cornea-clear-medium cornea-lens light-cornea-lens dark-cornea-lens cornea-lens-vivid light-cornea-lens-vivid dark-cornea-lens-vivid
+.PHONY: help install browser browser-bench force-install dry-run backup update plugins upgrade push status brew-diff cleanup version history rollback release personal remove-iterm2 agent agent-claude agent-opencode tokenpass tokenpass-on tokenpass-off tokenpass-rotate opencode-go opencode-go-on opencode-go-off theme light dark catppuccin light-catppuccin dark-catppuccin cornea light-cornea dark-cornea cornea-clear light-cornea-clear dark-cornea-clear cornea-clear-medium light-cornea-clear-medium dark-cornea-clear-medium cornea-lens light-cornea-lens dark-cornea-lens cornea-lens-vivid light-cornea-lens-vivid dark-cornea-lens-vivid
 
 help: ## Show this help
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[35m%-20s\033[0m %s\n", $$1, $$2}'
@@ -44,6 +44,9 @@ status: ## Show uncommitted changes and any configs that aren't linked
 
 browser: ## Install Brave and apply browser/ (blocking, sleeping tabs, Google search, vertical tabs)
 	@$(S)/steps/18-browser.sh
+
+browser-bench: ## Benchmark Safari, Firefox and Brave; HTML report in /tmp/browser-bench (quick=1 browsers=brave,firefox runs=2)
+	@$(S)/browser-bench.sh $(if $(quick),--quick) $(if $(browsers),--browsers $(browsers)) $(if $(runs),--runs $(runs))
 
 brew-diff: ## List Homebrew packages on this machine that are missing from sh/packages.sh
 	@$(S)/brew-diff.sh
