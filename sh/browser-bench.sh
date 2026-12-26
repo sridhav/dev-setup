@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# make browser-bench: Safari vs Firefox vs Brave (whichever are installed) on
+# make browser-bench: Safari vs Brave by default (browsers= adds Firefox) on
 # speed, tabs, memory, CPU, battery and ad blocking; writes an HTML report to
 # /tmp/browser-bench/<time>/report.html and opens it.
 #   sh/browser-bench.sh [--quick] [--browsers safari,firefox,brave] [--runs N] [--no-open] [--dry-run]
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
-quick="" browsers="safari,firefox,brave" runs=1 open_report=1
+quick="" browsers="safari,brave" runs=1 open_report=1
 while (($#)); do
   case "$1" in
     --quick) quick=--quick ;;
@@ -49,7 +49,9 @@ else
   cft_platform=linux64   # Chrome for Testing has no Linux arm64 chromedriver
 fi
 
-if [[ -d /snap/firefox/current ]] && [[ "$FIREFOX_BIN" == */snap/* || ! -x "$FIREFOX_BIN" ]]; then
+if [[ ",$browsers," != *,firefox,* ]]; then
+  :   # not requested: fetch no driver
+elif [[ -d /snap/firefox/current ]] && [[ "$FIREFOX_BIN" == */snap/* || ! -x "$FIREFOX_BIN" ]]; then
   # Ubuntu's snap Firefox only works with the geckodriver it ships.
   export FIREFOX_BIN=/snap/firefox/current/usr/lib/firefox/firefox GECKODRIVER=/snap/bin/geckodriver
 elif [[ -x "$FIREFOX_BIN" ]]; then
@@ -62,7 +64,7 @@ elif [[ -x "$FIREFOX_BIN" ]]; then
   fi
 fi
 
-if [[ -x "$BRAVE_BIN" ]]; then
+if [[ ",$browsers," == *,brave,* && -x "$BRAVE_BIN" ]]; then
   export BRAVE_BIN
   # chromedriver must match Brave's Chromium major version.
   major="$("$BRAVE_BIN" --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 | cut -d. -f1)"

@@ -45,7 +45,7 @@ status: ## Show uncommitted changes and any configs that aren't linked
 browser: ## Install Brave and apply browser/ (blocking, sleeping tabs, Google search, vertical tabs)
 	@$(S)/steps/18-browser.sh
 
-browser-bench: ## Benchmark Safari, Firefox and Brave; HTML report in /tmp/browser-bench (quick=1 browsers=brave,firefox runs=2)
+browser-bench: ## Benchmark Safari and Brave; HTML report in /tmp/browser-bench (quick=1 browsers=safari,brave,firefox runs=2)
 	@$(S)/browser-bench.sh $(if $(quick),--quick) $(if $(browsers),--browsers $(browsers)) $(if $(runs),--runs $(runs))
 
 brew-diff: ## List Homebrew packages on this machine that are missing from sh/packages.sh

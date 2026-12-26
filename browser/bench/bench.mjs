@@ -27,7 +27,7 @@ const BROWSERS = {
     caps: { browserName: "chrome", "goog:chromeOptions": { binary: env.BRAVE_BIN, args: ["--no-first-run", "--no-default-browser-check"] } },
   },
 };
-const wanted = (arg("browsers", "safari,firefox,brave")).split(",").map((x) => x.trim()).filter((x) => x in BROWSERS);
+const wanted = (arg("browsers", "safari,brave")).split(",").map((x) => x.trim()).filter((x) => x in BROWSERS);
 const names = wanted.filter((n) => BROWSERS[n].cmd && fs.existsSync(BROWSERS[n].cmd));
 for (const n of wanted) if (!names.includes(n)) log(n, "skipped: not installed or no driver");
 if (!names.length) { console.error("no browser to test"); process.exit(1); }

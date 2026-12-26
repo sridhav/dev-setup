@@ -47,8 +47,8 @@ if MDM already owns it) and the user's `com.brave.Browser` defaults
 
 ## Benchmark
 
-`make browser-bench` races Safari (macOS), Firefox and Brave, whichever are
-installed: Speedometer 3.1, JetStream 2.2, MotionMark 1.3.1, startup, 20 tabs
+`make browser-bench` races Safari (macOS) and Brave (add Firefox with
+`browsers=safari,brave,firefox`): Speedometer 3.1, JetStream 2.2, MotionMark 1.3.1, startup, 20 tabs
 at once (load time, memory, idle CPU and power), 1080p video (CPU, power), ad
 and tracker blocking, and single-site loads. It writes
 `/tmp/browser-bench/<time>/report.html` (also `/tmp/browser-bench/latest`) and
