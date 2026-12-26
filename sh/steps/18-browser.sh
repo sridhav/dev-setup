@@ -21,6 +21,16 @@ install_policy() {
   ok "$3"
 }
 
+# Brave's folder in your home must be yours. An installer or updater run with
+# sudo can leave it owned by root, and then nothing here can write there.
+fix_owner() {
+  local d; d="$(dirname "$(dirname "$BRAVE_PROFILE")")"   # .../BraveSoftware
+  if [[ -e "$d" ]] && [[ -n "$(find "$d" ! -user "$USER" -print -quit 2>/dev/null)" ]]; then
+    run as_root chown -R "$USER" "$d"
+    ok "made $d yours again"
+  fi
+}
+
 if is_macos; then
   if [[ ! -d "$BRAVE_APP" ]]; then
     # Normally step 04 has already installed it; this makes `make browser` work alone.
@@ -45,6 +55,7 @@ if is_macos; then
   fi
   rm -f "$tmp"
 
+  fix_owner
   # Apple Passwords: macOS ships its extension helper's manifest for Chrome
   # only. Link it into Brave's profile so it follows macOS updates.
   host_src="/Library/Google/Chrome/NativeMessagingHosts/com.apple.passwordmanager.json"
@@ -82,6 +93,7 @@ else
   install_policy "$B/recommended.json" /etc/brave/policies/recommended/dev-setup.json "default search: Google"
 fi
 
+is_linux && fix_owner
 # Brave rewrites Preferences on exit, so only touch it while Brave is closed.
 if pgrep -x "$BRAVE_PROCESS" >/dev/null 2>&1; then
   warn "Brave is running: quit it and re-run sh/steps/18-browser.sh for vertical tabs and the plain new tab"
