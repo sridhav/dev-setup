@@ -27,6 +27,7 @@ CASKS=(
   ghostty
   font-jetbrains-mono-nerd-font   # required: Ghostty uses "JetBrainsMono Nerd Font Mono"
   libreoffice
+  brave-browser   # browser/: policies and settings applied by step 18
 )
 
 # Ubuntu / Linux Mint (apt): what Homebrew, Neovim plugins (compilers, unzip,

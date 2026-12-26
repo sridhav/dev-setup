@@ -29,7 +29,7 @@ The same numbered steps in the same order on every machine. Where macOS and Linu
 | 01 System basics | Xcode Command Line Tools | apt: build tools, git, curl, **zsh**, clipboard (xclip, wl-clipboard), LibreOffice |
 | 02 Homebrew | ✓ | ✓ (Homebrew on Linux, `/home/linuxbrew`) |
 | 03 Formulae (`sh/packages.sh`) | shared list + colima/docker | shared list (same versions as the Macs) |
-| 04 Apps and fonts | casks: Ghostty, JetBrains Mono Nerd Font, LibreOffice | Ghostty (.deb from ghostty-ubuntu), JetBrains Mono Nerd Font → `~/.local/share/fonts` |
+| 04 Apps and fonts | casks: Ghostty, JetBrains Mono Nerd Font, LibreOffice, Brave | Ghostty (.deb from ghostty-ubuntu), JetBrains Mono Nerd Font → `~/.local/share/fonts` |
 | 05 MesloLGS NF font | ✓ | ✓ |
 | 06 oh-my-zsh | ✓ | ✓ |
 | 07 zsh plugins and themes | ✓ | ✓ |
@@ -43,6 +43,7 @@ The same numbered steps in the same order on every machine. Where macOS and Linu
 | 15 Default terminal | Ghostty opens shell scripts (`duti`) | `x-terminal-emulator` + the GNOME/Cinnamon default-terminal setting |
 | 16 Claude Code CLI | Anthropic's installer → `~/.local/bin/claude` | same installer, same path |
 | 17 Remove retired tools (`RETIRED` in `sh/lib.sh`) | e.g. `~/.nvm` once Node from mise works | same |
+| 18 Browser (`browser/`, `make browser`) | Brave + locked policies in Managed Preferences, Google search as a changeable default, vertical tabs | Brave from its apt repo, policies in `/etc/brave/policies/` |
 
 The JetBrains Mono Nerd Font is required, because the Ghostty config uses it. Step 04 fails if it's missing.
 
@@ -163,7 +164,7 @@ sh/
   packages.sh             brew formulae + casks
   lib.sh                  shared settings (plugins, links, backup paths) + helpers
   install.sh              runs steps/ in order (--dry-run, --force)
-  steps/01-…16-*.sh       one script per install step, each re-runnable alone
+  steps/01-…18-*.sh       one script per install step, each re-runnable alone
   update.sh               latest version from git + install + brew upgrade/cleanup + plugins   (make update)
   plugins.sh              sync oh-my-zsh, zsh/tmux/Neovim plugins
   upgrade.sh              newer brew + Neovim plugin versions

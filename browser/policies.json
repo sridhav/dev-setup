@@ -1,0 +1,22 @@
+{
+  "DefaultBraveAdblockSetting": 2,
+  "HighEfficiencyModeEnabled": true,
+  "MemorySaverModeSavings": 1,
+  "BackgroundTabFreezingEnabled": true,
+  "BatterySaverModeAvailability": 1,
+  "BackgroundModeEnabled": false,
+  "BraveRewardsDisabled": true,
+  "BraveWalletDisabled": true,
+  "BraveVPNDisabled": true,
+  "BraveAIChatEnabled": false,
+  "BraveNewsDisabled": true,
+  "BraveTalkDisabled": true,
+  "BravePlaylistEnabled": false,
+  "BraveWaybackMachineEnabled": false,
+  "TorDisabled": true,
+  "BraveWebDiscoveryEnabled": false,
+  "BraveP3AEnabled": false,
+  "BraveStatsPingEnabled": false,
+  "MetricsReportingEnabled": false,
+  "PromotionsEnabled": false
+}

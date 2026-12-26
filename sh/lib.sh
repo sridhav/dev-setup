@@ -64,12 +64,18 @@ if is_macos; then
   # k9s follows XDG when it is set, otherwise the macOS app-support dir.
   K9S_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/Library/Application Support}/k9s"
   GHOSTTY_PLATFORM="ghostty/macos.conf"
+  BRAVE_APP="/Applications/Brave Browser.app"
+  BRAVE_PROFILE="$HOME/Library/Application Support/BraveSoftware/Brave-Browser/Default"
+  BRAVE_PROCESS="Brave Browser"
 else
   FONT_DIR="$HOME/.local/share/fonts"
   JETBRAINS_FONT="$FONT_DIR/JetBrainsMonoNerdFont/JetBrainsMonoNerdFontMono-Regular.ttf"
   LAZYGIT_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/lazygit/config.yml"
   K9S_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/k9s"
   GHOSTTY_PLATFORM="ghostty/linux.conf"
+  BRAVE_APP=""
+  BRAVE_PROFILE="${XDG_CONFIG_HOME:-$HOME/.config}/BraveSoftware/Brave-Browser/Default"
+  BRAVE_PROCESS="brave"
 fi
 
 # ------------------------------------------------------------------ theme ---
@@ -180,6 +186,7 @@ cask_app_path() {
   case "$1" in
     ghostty) echo "/Applications/Ghostty.app" ;;
     libreoffice) echo "/Applications/LibreOffice.app" ;;
+    brave-browser) echo "/Applications/Brave Browser.app" ;;
     # Fonts count as present if installed by hand, not just via Homebrew.
     font-jetbrains-mono-nerd-font) echo "$JETBRAINS_FONT" ;;
     *) echo "" ;;
