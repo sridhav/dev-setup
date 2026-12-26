@@ -31,6 +31,18 @@ fix_owner() {
   fi
 }
 
+# Force it: unlock Brave's folder (owner, locked flags, deny ACLs) with sudo.
+unlock_brave_dir() {
+  local d; d="$(dirname "$(dirname "$BRAVE_PROFILE")")"
+  run as_root mkdir -p "$d"
+  run as_root chown -R "$USER" "$d"
+  if is_macos; then
+    run as_root chflags -R nouchg,noschg "$d"
+    run as_root chmod -R -N "$d" 2>/dev/null || true
+  fi
+  run as_root chmod -R u+rwX "$d"
+}
+
 if is_macos; then
   if [[ ! -d "$BRAVE_APP" ]]; then
     # Normally step 04 has already installed it; this makes `make browser` work alone.
@@ -65,11 +77,18 @@ if is_macos; then
   elif [[ -L "$host_dst" && "$(readlink "$host_dst")" == "$host_src" ]]; then
     skip "Apple Passwords helper"
   else
-    # A failure here (e.g. macOS refusing the folder) must not stop the install.
-    if run mkdir -p "$(dirname "$host_dst")" && run ln -sfn "$host_src" "$host_dst"; then
+    # If the plain write fails, unlock the folder with sudo and write it as
+    # root, then hand it back. A failure even then (macOS privacy protection,
+    # which sudo can't override) only warns: it must not stop the install.
+    link() { mkdir -p "$(dirname "$host_dst")" 2>/dev/null && ln -sfn "$host_src" "$host_dst" 2>/dev/null; }
+    if ((DRY_RUN)); then
+      info "would link $host_dst"
+    elif link; then
       ok "Apple Passwords helper"
+    elif unlock_brave_dir && { link || { as_root mkdir -p "$(dirname "$host_dst")" && as_root ln -sfn "$host_src" "$host_dst" && as_root chown -h "$USER" "$host_dst"; }; }; then
+      ok "Apple Passwords helper (after unlocking Brave's folder with sudo)"
     else
-      warn "could not link the Apple Passwords helper into $(dirname "$host_dst"); open Brave once, then re-run make browser"
+      warn "macOS still refuses $(dirname "$host_dst"): give your terminal Full Disk Access (System Settings → Privacy & Security), then re-run make browser"
     fi
   fi
   rc=0
@@ -99,11 +118,14 @@ if pgrep -x "$BRAVE_PROCESS" >/dev/null 2>&1; then
   warn "Brave is running: quit it and re-run sh/steps/18-browser.sh for vertical tabs and the plain new tab"
 else
   rc=0
-  python3 "$PY" prefs "$B/prefs.json" "$BRAVE_PROFILE/Preferences" $dry || rc=$?
+  python3 "$PY" prefs "$B/prefs.json" "$BRAVE_PROFILE/Preferences" $dry 2>/dev/null || rc=$?
+  if [[ $rc != 0 && $rc != 10 ]]; then   # permission error: unlock with sudo, try once more
+    unlock_brave_dir && { rc=0; python3 "$PY" prefs "$B/prefs.json" "$BRAVE_PROFILE/Preferences" $dry || rc=$?; }
+  fi
   case $rc in
     0) ok "vertical tabs, plain new tab" ;;
     10) skip "vertical tabs, plain new tab" ;;
-    *) warn "could not write $BRAVE_PROFILE/Preferences; open Brave once, quit it, then re-run make browser" ;;
+    *) warn "macOS still refuses $BRAVE_PROFILE/Preferences: give your terminal Full Disk Access (System Settings → Privacy & Security), then re-run make browser" ;;
   esac
 fi
 
