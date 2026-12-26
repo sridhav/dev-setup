@@ -5,11 +5,17 @@
       macOS: write the recommended policies into the user's com.brave.Browser
       defaults (not forced, so Brave treats them as recommended: the user can
       still change them in Settings).
+  brave.py merge <a.json> <b.json>...
+      Print the JSON objects merged (later files win), e.g. the shared
+      policies plus the macOS-only ones.
+  brave.py pin-cinnamon <app.desktop> [--dry-run]
+      Linux Mint: add the app to the pinned apps of every Cinnamon
+      grouped-window-list panel applet.
   brave.py prefs <prefs.json> <profile Preferences> [--dry-run]
       Merge settings that have no policy (vertical tabs) into the profile.
       Brave must not be running: it rewrites the file on exit.
 
-Exit 0 = changed (or would change), 10 = already set.
+Exit 0 = changed (or would change), 10 = already set, 11 = nothing to change.
 """
 import json
 import os
@@ -71,11 +77,43 @@ def prefs(spec, path, dry):
     return 0
 
 
+def merged(paths):
+    out = {}
+    for p in paths:
+        out.update(json.load(open(p)))
+    print(json.dumps(out, indent=2))
+    return 0
+
+
+def pin_cinnamon(app, dry):
+    d = os.path.expanduser("~/.config/cinnamon/spices/grouped-window-list@cinnamon.org")
+    files = [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith(".json")] if os.path.isdir(d) else []
+    if not files:
+        return 11
+    changed = False
+    for path in files:
+        conf = json.load(open(path))
+        pinned = conf.get("pinned-apps", {}).get("value")
+        if not isinstance(pinned, list) or app in pinned:
+            continue
+        print(("would pin in " if dry else "pinned in ") + path)
+        if not dry:
+            pinned.append(app)
+            with open(path, "w") as f:
+                json.dump(conf, f, indent=4)
+        changed = True
+    return 0 if changed else 10
+
+
 def main(argv):
     dry = "--dry-run" in argv
     args = [a for a in argv if a != "--dry-run"]
     if args[:1] == ["defaults"] and len(args) == 2:
         return defaults(args[1], dry)
+    if args[:1] == ["merge"] and len(args) >= 2:
+        return merged(args[1:])
+    if args[:1] == ["pin-cinnamon"] and len(args) == 2:
+        return pin_cinnamon(args[1], dry)
     if args[:1] == ["prefs"] and len(args) == 3:
         return prefs(args[1], args[2], dry)
     print(__doc__, file=sys.stderr)

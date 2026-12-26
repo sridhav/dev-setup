@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Brave: install it (macOS: cask in step 04; Linux: Brave's apt repo), then apply
 # browser/: policies.json (locked), recommended.json (defaults the user can
-# change) and prefs.json (profile settings with no policy, e.g. vertical tabs).
+# change) and prefs.json (profile settings with no policy, e.g. vertical tabs);
+# macOS adds policies-macos.json (Apple Passwords). Then, once per machine, asks
+# to be the default browser and pins Brave to the Dock / panel.
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib.sh"
 parse_flags "$@"
 
@@ -33,7 +35,8 @@ if is_macos; then
   # this step wrote itself (its last copy is kept in the cache).
   managed="/Library/Managed Preferences/com.brave.Browser.plist"
   mine="${XDG_CACHE_HOME:-$HOME/.cache}/dev-setup/brave-managed.plist"
-  tmp="$(mktemp)"; plutil -convert xml1 -o "$tmp" "$B/policies.json"
+  tmp="$(mktemp)"
+  python3 "$PY" merge "$B/policies.json" "$B/policies-macos.json" | plutil -convert xml1 -o "$tmp" -
   if [[ -e "$managed" ]] && ! cmp -s "$managed" "$tmp" && ! cmp -s "$managed" "$mine"; then
     warn "$managed exists and was not written by dev-setup (MDM?); leaving it"
   else
@@ -41,6 +44,20 @@ if is_macos; then
     ((DRY_RUN)) || { mkdir -p "$(dirname "$mine")"; cp "$tmp" "$mine"; }
   fi
   rm -f "$tmp"
+
+  # Apple Passwords: macOS ships its extension helper's manifest for Chrome
+  # only. Link it into Brave's profile so it follows macOS updates.
+  host_src="/Library/Google/Chrome/NativeMessagingHosts/com.apple.passwordmanager.json"
+  host_dst="$(dirname "$BRAVE_PROFILE")/NativeMessagingHosts/com.apple.passwordmanager.json"
+  if [[ ! -e "$host_src" ]]; then
+    warn "Apple Passwords helper not found ($host_src); needs macOS 15+"
+  elif [[ -L "$host_dst" && "$(readlink "$host_dst")" == "$host_src" ]]; then
+    skip "Apple Passwords helper"
+  else
+    run mkdir -p "$(dirname "$host_dst")"
+    run ln -sfn "$host_src" "$host_dst"
+    ok "Apple Passwords helper"
+  fi
   rc=0
   python3 "$PY" defaults "$B/recommended.json" $dry || rc=$?
   case $rc in 0) ok "default search: Google" ;; 10) skip "default search: Google" ;; *) exit $rc ;; esac
@@ -70,3 +87,59 @@ else
   python3 "$PY" prefs "$B/prefs.json" "$BRAVE_PROFILE/Preferences" $dry || rc=$?
   case $rc in 0) ok "vertical tabs, plain new tab" ;; 10) skip "vertical tabs, plain new tab" ;; *) exit $rc ;; esac
 fi
+
+# Default browser and Dock/panel pin: done once per machine (marker files), so
+# changing your mind later in the OS is never undone by `make update`.
+mark="${XDG_CACHE_HOME:-$HOME/.cache}/dev-setup"
+if [[ -e "$mark/brave-default-asked" ]]; then
+  skip "default browser (asked before)"
+elif is_macos; then
+  current="$(osascript -l JavaScript -e 'ObjC.import("AppKit"); $.NSWorkspace.sharedWorkspace.URLForApplicationToOpenURL($.NSURL.URLWithString("https://example.com")).path.js' 2>/dev/null || true)"
+  if [[ "$current" == "$BRAVE_APP" ]]; then
+    skip "default browser"
+  else
+    info "macOS will ask to confirm Brave as the default browser"
+    run duti -s com.brave.Browser http
+    run duti -s com.brave.Browser https
+    ((DRY_RUN)) || { mkdir -p "$mark"; touch "$mark/brave-default-asked"; }
+    ok "default browser"
+  fi
+elif [[ -z "${XDG_CURRENT_DESKTOP:-}" ]]; then
+  skip "default browser (no desktop session)"
+elif [[ "$(xdg-settings get default-web-browser 2>/dev/null || true)" == brave-browser.desktop ]]; then
+  skip "default browser"
+else
+  run xdg-settings set default-web-browser brave-browser.desktop
+  ((DRY_RUN)) || { mkdir -p "$mark"; touch "$mark/brave-default-asked"; }
+  ok "default browser"
+fi
+
+pinned=0
+if [[ -e "$mark/brave-pinned" ]]; then
+  skip "pinned (done before)"
+elif is_macos; then
+  if defaults read com.apple.dock persistent-apps 2>/dev/null | grep -qE 'Brave(%20| )Browser\.app'; then
+    skip "pinned to the Dock"; pinned=1
+  else
+    run defaults write com.apple.dock persistent-apps -array-add \
+      "<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>file://${BRAVE_APP// /%20}/</string><key>_CFURLStringType</key><integer>15</integer></dict></dict></dict>"
+    run killall Dock
+    ok "pinned to the Dock"; pinned=1
+  fi
+elif [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]]; then
+  favs="$(gsettings get org.gnome.shell favorite-apps 2>/dev/null || true)"
+  if [[ "$favs" == *brave-browser.desktop* ]]; then
+    skip "pinned to the dock"; pinned=1
+  else
+    favs="${favs%]}"; [[ "$favs" == "[" || "$favs" == "@as [" ]] && favs="['brave-browser.desktop']" || favs="$favs, 'brave-browser.desktop']"
+    run gsettings set org.gnome.shell favorite-apps "$favs"
+    ok "pinned to the dock"; pinned=1
+  fi
+elif [[ "${XDG_CURRENT_DESKTOP:-}" == *Cinnamon* ]]; then
+  rc=0; python3 "$PY" pin-cinnamon brave-browser.desktop $dry || rc=$?
+  case $rc in 0) ok "pinned to the panel"; pinned=1 ;; 10) skip "pinned to the panel"; pinned=1 ;; 11) skip "pin (no Cinnamon panel config yet)" ;; *) exit $rc ;; esac
+else
+  skip "pin (no GNOME or Cinnamon session)"
+fi
+((pinned && !DRY_RUN)) && { mkdir -p "$mark"; touch "$mark/brave-pinned"; }
+true

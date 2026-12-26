@@ -8,7 +8,18 @@ Check the result at `brave://policy`; after editing these files, re-run
 | --- | --- | --- |
 | `policies.json` | locked | Shields blocks ads (built in, so no uBlock: a second blocker only costs memory); sleeping tabs (Memory Saver, Balanced), background tabs frozen and Battery Saver on battery; no background running after close; Rewards, Wallet, VPN, Leo AI, News, Talk, Playlist, Wayback, Tor windows, telemetry and promotions off |
 | `recommended.json` | default | Google search; changeable in Settings |
+| `policies-macos.json` | locked, macOS only | Apple Passwords (iCloud Passwords extension, Touch ID); Brave's own password saving off so the two don't both offer to save |
 | `prefs.json` | profile | Vertical tabs; plain new tab (no sponsored backgrounds). No policy exists for these, so they are written only while Brave is closed |
+
+Once per machine (marker files in `~/.cache/dev-setup/`, so an OS change you
+make later is never undone): ask to be the default browser (macOS shows its
+own confirmation) and pin to the Dock (macOS), dock favourites (Ubuntu GNOME)
+or panel (Mint Cinnamon). Delete `brave-default-asked` / `brave-pinned` there
+to redo.
+
+Apple Passwords needs macOS 15+. macOS ships the extension's helper for
+Chrome only; the step links it into Brave's `NativeMessagingHosts`. Linux has
+no Apple Passwords: Brave's own password manager stays on there.
 
 Light/dark: Brave follows the OS by default, which is what `make light` /
 `make dark` flip, so nothing is set here.
