@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Brave: install it (macOS: cask in step 04; Linux: Brave's apt repo), then apply
-# browser/: policies.json (locked), recommended.json (defaults the user can
-# change) and prefs.json (profile settings with no policy, e.g. vertical tabs);
+# browser/: policies.json (locked, Google search included) and prefs.json
+# (profile settings with no policy, e.g. vertical tabs);
 # macOS adds policies-macos.json (Apple Passwords). Then, once per machine, asks
 # to be the default browser and pins Brave to the Dock / panel.
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib.sh"
@@ -62,7 +62,7 @@ if is_macos; then
   if [[ -e "$managed" ]] && ! cmp -s "$managed" "$tmp" && ! cmp -s "$managed" "$mine"; then
     warn "$managed exists and was not written by dev-setup (MDM?); leaving it"
   else
-    install_policy "$tmp" "$managed" "locked policies"
+    install_policy "$tmp" "$managed" "locked policies (incl. Google search)"
     ((DRY_RUN)) || { mkdir -p "$(dirname "$mine")"; cp "$tmp" "$mine"; }
   fi
   rm -f "$tmp"
@@ -91,9 +91,6 @@ if is_macos; then
       warn "macOS still refuses $(dirname "$host_dst"): give your terminal Full Disk Access (System Settings → Privacy & Security), then re-run make browser"
     fi
   fi
-  rc=0
-  python3 "$PY" defaults "$B/recommended.json" $dry || rc=$?
-  case $rc in 0) ok "default search: Google" ;; 10) skip "default search: Google" ;; *) exit $rc ;; esac
 else
   if apt_installed brave-browser; then
     skip "Brave"
@@ -108,8 +105,10 @@ else
     run as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y brave-browser
     ok "Brave"
   fi
-  install_policy "$B/policies.json" /etc/brave/policies/managed/dev-setup.json "locked policies"
-  install_policy "$B/recommended.json" /etc/brave/policies/recommended/dev-setup.json "default search: Google"
+  install_policy "$B/policies.json" /etc/brave/policies/managed/dev-setup.json "locked policies (incl. Google search)"
+  # Google search used to be a recommended policy, which Brave's own first-run
+  # choice overrides; it is locked now, so drop the old file.
+  [[ -e /etc/brave/policies/recommended/dev-setup.json ]] && run as_root rm -f /etc/brave/policies/recommended/dev-setup.json
 fi
 
 is_linux && fix_owner
