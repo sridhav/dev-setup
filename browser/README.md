@@ -6,7 +6,7 @@ Check the result at `brave://policy`; after editing these files, re-run
 
 | File | Level | What |
 | --- | --- | --- |
-| `policies.json` | locked | Shields blocks ads (built in, so no uBlock: a second blocker only costs memory); sleeping tabs (Memory Saver, Balanced), background tabs frozen and Battery Saver on battery; no background running after close; Rewards, Wallet, VPN, Leo AI, News, Talk, Playlist, Wayback, Tor windows, telemetry and promotions off; Google search (locked: Brave's own first-run choice overrides a mere default) |
+| `policies.json` | locked | Shields blocks ads (built in, so no uBlock: a second blocker only costs memory); sleeping tabs (Memory Saver, Balanced), background tabs frozen and Battery Saver on battery; no background running after close; Rewards, Wallet, VPN, Leo AI, News, Talk, Playlist, Wayback, Tor windows, telemetry and promotions off; Google search, Linux only (locked: Brave's own first-run choice overrides a mere default; on a Mac without MDM, Brave blocks this policy outright) |
 | `policies-macos.json` | locked, macOS only | Apple Passwords (iCloud Passwords extension, Touch ID); Brave's own password saving off so the two don't both offer to save |
 | `prefs.json` | profile | Vertical tabs; plain new tab (no sponsored backgrounds). No policy exists for these, so they are written only while Brave is closed |
 
@@ -37,7 +37,7 @@ owns it).
 | A site breaks (login popup, payment, embedded video) | Lion icon → Shields down for that site. For a site every machine needs, add it to `"BraveShieldsDisabledForUrls": ["[*.]example.com"]` here |
 | Crypto, Rewards, VPN, Leo nags | Turned off in `policies.json` |
 | Telemetry (P3A, Web Discovery, stats ping) | Turned off in `policies.json` |
-| Brave Search is the default | Google locked in `policies.json` |
+| Brave Search is the default | Linux: Google locked in `policies.json`. Mac: Brave blocks search-engine policies unless the Mac is in MDM, so pick Google once in `brave://settings/search` (Brave Sync carries it to your other Macs) |
 | No Google-account sync | Brave Sync: Settings → Sync → start a chain, enter its code on each machine; keep the code somewhere safe |
 | "Managed by your organization" in the menu | Expected: it's these policies |
 | Netflix / Spotify on Linux | Accept Brave's Widevine prompt (x86_64 only) |

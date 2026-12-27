@@ -58,14 +58,23 @@ if is_macos; then
   managed="/Library/Managed Preferences/com.brave.Browser.plist"
   mine="${XDG_CACHE_HOME:-$HOME/.cache}/dev-setup/brave-managed.plist"
   tmp="$(mktemp)"
-  python3 "$PY" merge "$B/policies.json" "$B/policies-macos.json" | plutil -convert xml1 -o "$tmp" -
+  # Brave blocks the search-engine policy on any Mac not enrolled in MDM
+  # ("This policy is blocked"), so leave it out there; set Google once by hand.
+  python3 "$PY" merge --drop DefaultSearchProvider "$B/policies.json" "$B/policies-macos.json" | plutil -convert xml1 -o "$tmp" -
   if [[ -e "$managed" ]] && ! cmp -s "$managed" "$tmp" && ! cmp -s "$managed" "$mine"; then
     warn "$managed exists and was not written by dev-setup (MDM?); leaving it"
   else
-    install_policy "$tmp" "$managed" "locked policies (incl. Google search)"
+    install_policy "$tmp" "$managed" "locked policies"
     ((DRY_RUN)) || { mkdir -p "$(dirname "$mine")"; cp "$tmp" "$mine"; }
   fi
   rm -f "$tmp"
+
+  # Clear the old per-user search defaults: blocked too, they only show errors.
+  if defaults read com.brave.Browser DefaultSearchProviderEnabled >/dev/null 2>&1; then
+    for k in Enabled Name Keyword SearchURL SuggestURL; do run defaults delete com.brave.Browser "DefaultSearchProvider$k" 2>/dev/null || true; done
+    ok "removed the blocked search defaults"
+  fi
+  info "search engine: Brave blocks setting it on Macs without MDM; pick Google once in brave://settings/search"
 
   fix_owner
   # Apple Passwords: macOS ships its extension helper's manifest for Chrome

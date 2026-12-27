@@ -6,9 +6,10 @@
       (com.brave.Browser unless --domain: not forced, so Brave treats them as
       recommended and the user can still change them). Step 19 uses it for
       Amphetamine's sandboxed preferences too.
-  brave.py merge <a.json> <b.json>...
+  brave.py merge [--drop <prefix>] <a.json> <b.json>...
       Print the JSON objects merged (later files win), e.g. the shared
-      policies plus the macOS-only ones.
+      policies plus the macOS-only ones, without keys that start with
+      <prefix> (macOS: DefaultSearchProvider, which Brave blocks there).
   brave.py pin-cinnamon <app.desktop> [--dry-run]
       Linux Mint: add the app to the pinned apps of every Cinnamon
       grouped-window-list panel applet.
@@ -78,10 +79,12 @@ def prefs(spec, path, dry):
     return 0
 
 
-def merged(paths):
+def merged(paths, drop=None):
     out = {}
     for p in paths:
         out.update(json.load(open(p)))
+    if drop:
+        out = {k: v for k, v in out.items() if not k.startswith(drop)}
     print(json.dumps(out, indent=2))
     return 0
 
@@ -115,7 +118,10 @@ def main(argv):
     if args[:1] == ["defaults"] and len(args) == 2:
         return defaults(args[1], dry, domain)
     if args[:1] == ["merge"] and len(args) >= 2:
-        return merged(args[1:])
+        drop = None
+        if "--drop" in args:
+            i = args.index("--drop"); drop = args[i + 1]; del args[i:i + 2]
+        return merged(args[1:], drop)
     if args[:1] == ["pin-cinnamon"] and len(args) == 2:
         return pin_cinnamon(args[1], dry)
     if args[:1] == ["prefs"] and len(args) == 3:

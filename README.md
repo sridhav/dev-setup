@@ -43,7 +43,7 @@ The same numbered steps in the same order on every machine. Where macOS and Linu
 | 15 Default terminal | Ghostty opens shell scripts (`duti`) | `x-terminal-emulator` + the GNOME/Cinnamon default-terminal setting |
 | 16 Claude Code CLI | Anthropic's installer → `~/.local/bin/claude` | same installer, same path |
 | 17 Remove retired tools (`RETIRED` in `sh/lib.sh`) | e.g. `~/.nvm` once Node from mise works | same |
-| 18 Browser (`browser/`, `make browser`) | Brave + locked policies in Managed Preferences, Google search as a changeable default, vertical tabs, Apple Passwords, default browser, Dock pin | Brave from its apt repo, policies in `/etc/brave/policies/`, default browser, dock (GNOME) / panel (Cinnamon) pin |
+| 18 Browser (`browser/`, `make browser`) | Brave + locked policies in Managed Preferences (search engine set by hand: Brave blocks that policy without MDM), vertical tabs, Apple Passwords, default browser, Dock pin | Brave from its apt repo, policies in `/etc/brave/policies/` (Google search locked), default browser, dock (GNOME) / panel (Cinnamon) pin |
 | 19 Mac App Store apps (`MAS_APPS`) | Amphetamine via `mas`, settings from `amphetamine/settings.json` (awake with no limit, cursor moves when idle, session at launch and wake, opens at login) | skipped (macOS only) |
 
 The JetBrains Mono Nerd Font is required, because the Ghostty config uses it. Step 04 fails if it's missing.
