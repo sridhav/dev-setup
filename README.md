@@ -123,6 +123,12 @@ resuming its session; OpenCode opened elsewhere keeps its plan until restarted.
 Keep **Use balance** off on the Go page (it is by default): at the limit Go then stops instead of billing your balance.
 The models live in `opencode/go.json`; `make tokenpass-on` switches back to Token Pass.
 
+**Other gateways** (OpenRouter, Vercel AI Gateway, Together AI, DeepInfra, Fireworks, Groq and the rest of
+`opencode/gateways`) appear in `/models` whenever their key is exported, with or without a plan; the plan's model stays
+the default. Put the export in an untracked `~/.zsh.d/<name>.zsh` on that machine, e.g.
+`export OPENROUTER_API_KEY=...`; common alternative names (`TOGETHER_AI_API_KEY`, `VERCEL_AI_GATEWAY_API_KEY`, ...)
+work too. Open a new OpenCode after adding a key.
+
 ## Version control
 
 Git is the version history, and a private GitHub repo is the copy every machine pulls from. Every commit is a version.

@@ -1,0 +1,23 @@
+# Gateways OpenCode adds when their key is in the environment.
+# One per line: <models.dev provider id> <variable OpenCode reads> [other names
+# people give that key]. zsh/zsh.d/opencode.zsh copies an alias into the
+# canonical variable when only the alias is set, adds the provider to a plan's
+# enabled_providers, and runs a private server so the key reaches it.
+# Keys themselves live machine-only (~/.zsh.d/*.zsh that aren't tracked), never here.
+# Provider ids and variables: https://models.dev/api.json ("env").
+openrouter     OPENROUTER_API_KEY   OPENROUTER_KEY
+vercel         AI_GATEWAY_API_KEY   VERCEL_AI_GATEWAY_API_KEY VERCEL_AI_GATEWAY_KEY
+togetherai     TOGETHER_API_KEY     TOGETHER_AI_API_KEY TOGETHERAI_API_KEY
+deepinfra      DEEPINFRA_API_KEY    DEEP_INFRA_API_KEY DEEPINFRA_TOKEN
+fireworks-ai   FIREWORKS_API_KEY    FIREWORKS_AI_API_KEY
+groq           GROQ_API_KEY
+cerebras       CEREBRAS_API_KEY
+requesty       REQUESTY_API_KEY
+helicone       HELICONE_API_KEY
+zenmux         ZENMUX_API_KEY
+aihubmix       AIHUBMIX_API_KEY
+novita-ai      NOVITA_API_KEY       NOVITA_AI_API_KEY
+nebius         NEBIUS_API_KEY
+chutes         CHUTES_API_KEY
+baseten        BASETEN_API_KEY
+huggingface    HF_TOKEN             HUGGINGFACE_API_KEY HUGGING_FACE_HUB_TOKEN
